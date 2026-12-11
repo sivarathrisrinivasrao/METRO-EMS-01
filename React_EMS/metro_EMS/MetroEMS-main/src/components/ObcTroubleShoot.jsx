@@ -35,6 +35,8 @@ const discoveredDevices = navState?.discoveredDevices;
   { name: "TDM Service", displayName: "TDM Service" },
   { name: "Driver", displayName: "Driver Service" },
   { name: "FTP Service", displayName: "FTP Service" },
+  { name: "TIMS Service", displayName: "TIMS Service" },
+  { name: "ATC Subscriber", displayName: "ATC Subscriber" },
   { name: "Train Radio Connectivity", displayName: "Train Radio Connectivity" },
   { name: "NTP Server Connectivity", displayName: "NTP Server Connectivity" },
   { name: "Encoder Connectivity", displayName: "Encoder Connectivity" },
@@ -182,7 +184,7 @@ const discoveredDevices = navState?.discoveredDevices;
               </h3>
 
                 <ul className="space-y-3">
-                {parsedServices?.slice(0, 3).map((item, index) => (
+                {parsedServices?.slice(0, 5).map((item, index) => (
                   <li key={index} className="flex justify-between items-center text-text px-12">
                     <span>{item.displayName}</span>
                     {/* {item.status === "success" ? (
@@ -203,7 +205,7 @@ const discoveredDevices = navState?.discoveredDevices;
                   </li>
                 ))}
 
-                {parsedServices.length < Math.min(3, allParsedServices?.length || 3) && (
+                {parsedServices.length < Math.min(5, allParsedServices?.length || 5) && (
                   <li className="flex justify-between items-center text-text px-12 animate-pulse">
                     <span>Checking...</span>
                     <span className="text-yellow-400">⏳</span>
@@ -220,7 +222,7 @@ const discoveredDevices = navState?.discoveredDevices;
               </h3>
 
               <ul className="space-y-3">
-                {parsedServices?.slice(3, 7).map((item, index) => (
+                {parsedServices?.slice(5, 9).map((item, index) => (
                   <li
                     key={index}
                     className="flex justify-between items-center text-text px-12"
@@ -243,7 +245,7 @@ const discoveredDevices = navState?.discoveredDevices;
                   </li>
                 ))}
               </ul>
-            {parsedServices.length < Math.min(7, allParsedServices?.length || 7) && parsedServices.length >= 3 && (
+            {parsedServices.length < Math.min(9, allParsedServices?.length || 9) && parsedServices.length >= 5 && (
                 <li className="flex justify-between items-center text-text px-12 animate-pulse">
                   <span>Checking...</span>
                   <span className="text-yellow-400">⏳</span>
@@ -269,7 +271,7 @@ const discoveredDevices = navState?.discoveredDevices;
                   className="w-[220px] py-3 bg-buttonPrimary from-cyan-400 to-blue-600 hover:from-cyan-500 hover:to-blue-700
                             text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition transform hover:-translate-y-0.5"
                 >
-                  Verify Logs
+                 Logs
                 </button>
               </div>
         </div>

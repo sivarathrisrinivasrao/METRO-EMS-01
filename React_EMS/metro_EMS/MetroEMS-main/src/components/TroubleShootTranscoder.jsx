@@ -426,6 +426,10 @@ const bytes = 620.372 / 600;
               <div className="px-6 mt-6">
 
     <div className="rounded-xl">
+
+        <p className="text-text text-sm mt-2 text-center">
+                  Quad Stream
+                </p>
       
       <div className="mt-3">
         <WebRTCPlayer />
@@ -433,11 +437,6 @@ const bytes = 620.372 / 600;
 
     </div>
   </div>
-
-
-                <p className="text-text text-sm mt-2 text-center">
-                  Quad Stream
-                </p>
               </>
 
         {/* {step >= 3 && ( */}
@@ -458,7 +457,7 @@ const bytes = 620.372 / 600;
               className="w-[220px] py-3 bg-buttonPrimary from-cyan-400 to-blue-600 hover:from-cyan-500 hover:to-blue-700
                         text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition transform hover:-translate-y-0.5"
             >
-              Verify Logs
+              Logs
             </button>
           </div>
         {/* )} */}

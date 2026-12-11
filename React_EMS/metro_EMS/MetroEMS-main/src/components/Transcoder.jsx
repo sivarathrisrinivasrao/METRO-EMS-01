@@ -21,8 +21,8 @@ import TroubleshootTranscoder from './TroubleShootTranscoder';
 import SettingsPanel from './setting';
 
 const tabs = [
-  { name: 'Configuration', icon: <Settings size={18} /> },
   { name: 'Connectivity', icon: <Activity size={18} /> },
+  { name: 'Configuration', icon: <Settings size={18} /> },
   { name: 'Firmware', icon: <UploadCloud size={18} /> },
   { name: 'Logs', icon: <FileText size={18} /> },
 ];

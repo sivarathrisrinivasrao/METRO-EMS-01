@@ -17,8 +17,8 @@ import TroubleshootObc from './ObcTroubleShoot';
 import SettingsPanel from './setting';
 
 const tabs = [
-  { name: 'Configuration', icon: <Settings size={18} /> },
   { name: 'Connectivity', icon: <Activity size={18} /> },
+  { name: 'Configuration', icon: <Settings size={18} /> },
   { name: 'Firmware', icon: <UploadCloud size={18} /> },
   { name: 'Logs', icon: <FileText size={18} /> },
 ];
@@ -927,139 +927,8 @@ useEffect(() => {
     upgrade_started: 100,
     error: 0
   };
-  
 
-  // const handleFirmwareUpgrade = async (row, index) => {
-  //   if (!row || !row.filename) return alert("Firmware row missing!");
-  //   if (!selectedObcIp) return alert("Please select OBC IP first!");
-  
-  //   let currentEvent = null;
-  //   let upgradeStarted = false;
-  
-  //   try {
-  //     setIsUpgrading(true);
-  //     setUpgradingRowIndex(index);
-  //     setUpgradePercent(0);
-  
-  //     setUpgradeLogs(["Waiting for status..."]);
-  
-  //     setDeviceTableData(prev =>
-  //       prev.map((r, i) =>
-  //         i === index ? { ...r, status: FIRMWARE_STATUS.UPGRADING } : r
-  //       )
-  //     );
-  
-  //     const filePath = await obcService.getFirmwareFilePath(row.filename);
-  //     if (!filePath) throw new Error("Firmware file path not found");
-  
-  //     await obcService.copyFirmwareToDevice({
-  //       source_path: filePath,
-  //       host: selectedObcIp,
-  //       // systemName: systemForm.systemName,
-  //       // passWord: systemForm.password,
-  //       deviceType: "obc"
-  //     });
-  
-  //     setUpgradeLogs(["File copied to device"]);
-  
-  //     const stream = await obcService.firmwareUpgrade({
-  //       ip: selectedObcIp,
-  //       fileName: row.filename,
-  //       // filePath,
-  //       // address: selectedObcIp
-  //     });
-  
-  //     const reader = stream.getReader();
-  //     const decoder = new TextDecoder("utf-8");
-  //     let buffer = "";
-  
-  //     while (true) {
-  //       const { value, done } = await reader.read();
-  //       if (done) break;
-  
-  //       buffer += decoder.decode(value, { stream: true });
-  //       const lines = buffer.split("\n");
-  //       buffer = lines.pop();
-  
-  //       for (let rawLine of lines) {
-  //         const line = rawLine.trim();
-  //         if (!line) continue;
-  
-  //         if (line.startsWith(":")) continue;
-  
-  //         if (line.startsWith("event:")) {
-  //           currentEvent = line.replace("event:", "").trim();
-  //           continue;
-  //         }
-  
-  //         if (!line.startsWith("data:")) continue;
-  
-  //         const dataStr = line.replace("data:", "").trim();
-  //         let statusText = "";
-  
-  //         try {
-  //           const normalized = dataStr.replace(/'/g, '"');
-  //           const parsed = JSON.parse(normalized);
-  
-  //           statusText =
-  //             parsed?.raw?.status ||
-  //             parsed?.status ||
-  //             parsed?.message ||
-  //             "";
-  //         } catch {
-  //           statusText = dataStr;
-  //         }
-  
-  //         if (!statusText) continue;
-  
-  //         setUpgradeLogs([statusText]);
-  
-  //         const progress = STATUS_PROGRESS_MAP[currentEvent];
-  //         if (progress !== undefined) setUpgradePercent(progress);
-  
-  //         if (currentEvent === "upgrade_started") {
-  //           upgradeStarted = true;
-  //           alert("Firmware upgrade initiated on device");
-  //         }
-  //       }
-  //     }
-  
-  //     // if (upgradeStarted) {
-  //     //   setUpgradePercent(100);
-  
-  //     //   const currentFw = await obcService.getCurrentFirmware(selectedObcIp);
-  //     //   setCurrentFirmware(currentFw);
-  
-  //     //   setDeviceTableData(prev =>
-  //     //     prev.map(r =>
-  //     //       r.filename === row.filename
-  //     //         ? { ...r, status: FIRMWARE_STATUS.CURRENT }
-  //     //         : r
-  //     //     )
-  //     //   );
-  
-  //     //   setUpgradeLogs(["Upgrade completed successfully"]);
-  //     // } else {
-  //     //   setUpgradeLogs(["Upgrade ended without confirmation"]);
-  //     // }
-  
-  //   } catch (err) {
-  //     console.error(err);
-  
-  //     setDeviceTableData(prev =>
-  //       prev.map((r, i) =>
-  //         i === index ? { ...r, status: FIRMWARE_STATUS.FAILED } : r
-  //       )
-  //     );
-  
-  //     setUpgradeLogs([`Error: ${err.message}`]);
-  //   } finally {
-  //     setIsUpgrading(false);
-  //     setUpgradingRowIndex(null);
-  //   }
-  // };
-
-  const handleFirmwareUpgrade = async (row, index) => {
+const handleFirmwareUpgrade = async (row, index) => {
   if (!row || !row.filename) return alert("Firmware row missing!");
   if (!selectedObcIp) return alert("Please select OBC IP first!");
 
@@ -1096,73 +965,166 @@ useEffect(() => {
     let buffer = "";
 
     let upgradeSucceeded = false;
+    let upgradeFailed = false;
+
+    // Read SSE event and data
+    let currentEvent = "";
 
     while (true) {
       const { value, done } = await reader.read();
       if (done) break;
 
       buffer += decoder.decode(value, { stream: true });
-      const lines = buffer.split("\n");
-      buffer = lines.pop();
+
+      const lines = buffer.split(/\r?\n/);
+      buffer = lines.pop() || "";
 
       for (let rawLine of lines) {
         const line = rawLine.trim();
-        if (!line) continue;
-        if (line.startsWith(":")) continue;
+
+        if (!line || line.startsWith(":")) continue;
+
+        // Read event name
+        if (line.startsWith("event:")) {
+          currentEvent = line.slice(6).trim();
+
+          // Success event detection
+          if (currentEvent === "reboot_complete") {
+            upgradeSucceeded = true;
+            upgradeFailed = false;
+          }
+
+          continue;
+        }
 
         if (line.startsWith("data:")) {
-          const dataStr = line.replace("data:", "").trim();
+          const dataStr = line.slice(5).trim();
+
           let statusText = "";
 
           try {
-            const normalized = dataStr.replace(/'/g, '"');
-            const parsed = JSON.parse(normalized);
+            const parsed = JSON.parse(dataStr);
+
             statusText =
-              parsed?.raw?.status || parsed?.status || parsed?.message || "";
+              parsed?.raw?.status ||
+              parsed?.status ||
+              parsed?.message ||
+              dataStr;
+
           } catch {
             statusText = dataStr;
           }
 
-          if (!statusText) continue;
+          if (statusText) {
+            setUpgradeLogs([statusText]);
+          }
 
-          setUpgradeLogs(prev => [statusText]);
-        }
+          const normalized = String(statusText).toLowerCase();
 
-        if (line.includes("upgrade_completed") || line.includes("upgrade success")) {
-          upgradeSucceeded = true;
+          console.log("Firmware Event:", currentEvent);
+          console.log("Firmware Response:", statusText);
+
+          // SUCCESS DETECTION
+          if (
+            currentEvent === "reboot_complete" ||
+            normalized.includes("upgrade_completed") ||
+            normalized.includes("upgrade success") ||
+            normalized.includes("firmware upgraded successfully") ||
+            normalized.includes("device reboot completed successfully")
+          ) {
+            upgradeSucceeded = true;
+            upgradeFailed = false;
+          }
+
+          // FAILURE DETECTION
+          if (
+            currentEvent === "error" ||
+            currentEvent === "failed" ||
+            currentEvent === "upgrade_failed" ||
+            normalized.includes("upgrade failed") ||
+            normalized.includes("firmware upgrade failed") ||
+            normalized.includes("upgrade_error")
+          ) {
+            upgradeFailed = true;
+            upgradeSucceeded = false;
+          }
         }
       }
     }
 
-    if (upgradeSucceeded) {
+    // Process remaining stream data
+    buffer += decoder.decode();
+
+    if (buffer.trim()) {
+      const remainingLines = buffer.split(/\r?\n/);
+
+      for (const rawLine of remainingLines) {
+        const line = rawLine.trim();
+
+        if (line.startsWith("event:")) {
+          currentEvent = line.slice(6).trim();
+
+          if (currentEvent === "reboot_complete") {
+            upgradeSucceeded = true;
+            upgradeFailed = false;
+          }
+        }
+
+        if (line.startsWith("data:")) {
+          const dataStr = line.slice(5).trim();
+
+          if (
+            currentEvent === "reboot_complete" ||
+            dataStr.toLowerCase().includes("device reboot completed successfully")
+          ) {
+            upgradeSucceeded = true;
+            upgradeFailed = false;
+          }
+
+          if (dataStr) {
+            setUpgradeLogs([dataStr]);
+          }
+        }
+      }
+    }
+
+    // FINAL RESULT
+    if (upgradeSucceeded && !upgradeFailed) {
       setUpgradePercent(100);
-      // setUpgradeLogs(prev => [...prev, "Firmware upgrade completed successfully"]);
+
       setDeviceTableData(prev =>
         prev.map((r, i) =>
           i === index ? { ...r, status: FIRMWARE_STATUS.CURRENT } : r
         )
       );
+
       alert("Firmware upgraded successfully");
+
     } else {
-      // setUpgradeLogs(prev => [...prev, "Firmware upgrade ended without confirmation"]);
       setDeviceTableData(prev =>
         prev.map((r, i) =>
           i === index ? { ...r, status: FIRMWARE_STATUS.FAILED } : r
         )
       );
+
       alert("Firmware upgrade failed");
     }
 
   } catch (err) {
     console.error(err);
+
     setUpgradeLogs([`Error: ${err.message}`]);
+
     setDeviceTableData(prev =>
       prev.map((r, i) =>
         i === index ? { ...r, status: FIRMWARE_STATUS.FAILED } : r
       )
     );
+
     setUpgradePercent(50);
+
     alert(err.message || "Firmware upgrade failed");
+
   } finally {
     setIsUpgrading(false);
     setUpgradingRowIndex(null);
