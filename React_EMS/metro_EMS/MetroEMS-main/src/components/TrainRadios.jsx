@@ -1172,7 +1172,7 @@ const TrainRadiosSummary = () => {
           }
           className="mb-2 text-text hover:text-text font-semibold flex items-center gap-2"
         >
-          <ArrowLeft size={20} /> Back to Train View
+          <ArrowLeft size={20} /> Back to Train Menu
         </button>
         <div className="flex items-center gap-4">
           <h2 className="text-2xl text-text font-semibold mb-4">
@@ -1187,6 +1187,16 @@ const TrainRadiosSummary = () => {
               </span>
             )}
           </h2>
+            <div className="flex items-center gap-4">
+               <h2 className="text-2xl text-text font-semibold mb-4">
+                Serial number - {config?.config?.serialNumber || "N/A"}
+               </h2>
+          </div>
+          <div className="flex items-center gap-4">
+               <h2 className="text-2xl text-text font-semibold mb-4">
+                Firmware Version - {config?.config?.firmwareVersion || "N/A"}
+               </h2>
+          </div>
         </div>
 
         {/* {error && (

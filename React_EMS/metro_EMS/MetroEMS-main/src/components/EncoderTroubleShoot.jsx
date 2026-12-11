@@ -116,7 +116,7 @@ const TroubleshootEncoder = () => {
                 className="w-[220px] py-3 bg-gradient-to-r from-cyan-400 to-blue-600 hover:from-cyan-500 hover:to-blue-700
                           text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition transform hover:-translate-y-0.5"
               >
-                Verify Logs
+                Logs
               </button> */}
 
                <button
@@ -135,7 +135,7 @@ const TroubleshootEncoder = () => {
               className="w-[220px] py-3 bg-gradient-to-r from-cyan-400 to-blue-600 hover:from-cyan-500 hover:to-blue-700
                         text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition transform hover:-translate-y-0.5"
             >
-              Verify Logs
+              Logs
             </button>
             </div>
           )}

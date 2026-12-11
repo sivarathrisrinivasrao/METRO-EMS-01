@@ -1104,10 +1104,10 @@ const handleQuadChange = (name, value) => {
         }}
         className="mb-2 text-text hover:text-text font-semibold flex items-center gap-2"
       >
-        <ArrowLeft size={20} /> Back to Station View
+        <ArrowLeft size={20} /> Back to Station Menu
       </button>
         
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-6">
          <h2 className="text-2xl text-text font-semibold mb-4">
           {isNewDevice && activeTab === "Firmware"
             ? "Firmware Installation"
@@ -1120,7 +1120,10 @@ const handleQuadChange = (name, value) => {
           )}
         </h2>
           
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-4">
+           <h2 className="text-2xl text-text font-semibold mb-1">
+            Firmware Version - {transcoderStats?.System?.firmware || "N/A"}
+            </h2>
           </div>
         </div>
         

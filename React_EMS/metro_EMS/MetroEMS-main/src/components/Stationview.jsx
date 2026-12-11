@@ -718,8 +718,9 @@ function StationView() {
                 <ArrowRight className="rotate-180" size={20} /> Back to
                 Dashboard
               </button>
-              <div className="flex items-center justify-center mb-6">
-                {/* <h2 className="text-2xl font-bold text-white">Station </h2>e */}
+              {/* <div className="flex items-center justify-center mb-6"> */}
+                <div className="flex flex-col items-center justify-center mb-6 gap-4">
+                <h2 className="text-2xl font-bold text-black">Station Menu </h2>
 
                 <div className="flex items-center gap-6 flex-wrap">
                   <select

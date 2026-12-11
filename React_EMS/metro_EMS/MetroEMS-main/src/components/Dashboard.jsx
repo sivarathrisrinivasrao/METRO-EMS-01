@@ -733,14 +733,14 @@ function Dashboard() {
                 >
                   <div className="flex items-center justify-between mb-6">
                     <h3 className="text-2xl font-bold text-text">
-                      Select Options
+                      Select option to manage
                     </h3>
                   </div>
 
                   <div className="space-y-4">
                     {[
-                      { label: "Station", value: "stationview" },
-                      { label: "Train", value: "trainview" },
+                      { label: "Station Equipment", value: "stationview" },
+                      { label: "Train Equipment", value: "trainview" },
                     ].map((opt) => (
                       <label
                         key={opt.value}

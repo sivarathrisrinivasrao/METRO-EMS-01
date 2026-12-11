@@ -329,9 +329,9 @@ const bytes = 620.372 / 600;
       <li key={index} className="flex justify-between items-center text-text px-12">
         <span>{item.displayName}</span>
         {item.status === "success" ? (
-          <span className="text-green-400">✔ {item.status === "success" ?  "Running" : "Failed" } </span>
+          <span className="text-green-400" style={{paddingRight:"40px"}}>✔ {item.status === "success" ?  "Running" : "Failed" } </span>
         ) : item.status === "failure" ? (
-          <span className="text-red-400">✖ Failed</span>
+          <span className="text-red-400" style={{paddingRight:"40px"}}>✖ Failed</span>
         ) : (
           <span className="text-yellow-400 animate-pulse">Checking...</span>
         )}
@@ -363,9 +363,9 @@ const bytes = 620.372 / 600;
                     >
                       <span>{item.displayName}</span>
                       {item.status === "success" ? (
-                          <span className="text-green-400">✔ {item.status === "success" ?  "Pinging" : "Failed" } {item.value ? `(${formatValue(item.value)})` : ""} <button type="button" className="bg-gradient-to-r from-cyan-400 to-blue-500 text-white text-xs font-semibold px-1 py-1 rounded-md shadow" onClick={() => handleCamStatus(item.name)}>ping</button></span>
+                          <span className="text-green-400">✔ {item.status === "success" ?  "" : "Failed" } <button type="button" className="bg-gradient-to-r from-cyan-400 to-blue-500 text-white text-xs font-semibold px-1 py-1 rounded-md shadow" onClick={() => handleCamStatus(item.name)}>ping</button> {item.value ? `(${formatValue(item.value)})` : ""}</span>
                         ) : item.status === "failure" ? (
-                          <span className="text-red-400">✖ Not Pinging {item.value ? `(${formatValue(item.value)})` : ""} <button type="button" className="bg-gradient-to-r from-cyan-400 to-blue-500 text-white text-xs font-semibold px-1 py-1 rounded-md shadow" onClick={() => handleCamStatus(item.name)}>ping</button></span>
+                          <span className="text-red-400">✖ <button type="button" className="bg-gradient-to-r from-cyan-400 to-blue-500 text-white text-xs font-semibold px-1 py-1 rounded-md shadow" onClick={() => handleCamStatus(item.name)}>ping</button> {item.value ? `(${formatValue(item.value)})` : ""}</span>
                         ) : (
                           <span className="text-yellow-400 animate-pulse">Checking...</span>
                         )}

@@ -1073,7 +1073,7 @@ const StationRadiosSummary = () => {
           }
           className="mb-2 text-text hover:text-text font-semibold flex items-center gap-2"
         >
-          <ArrowLeft size={20} /> Back to Station View
+          <ArrowLeft size={20} /> Back to Station Menu
         </button>
 
         <div className="flex items-center gap-4">
@@ -1089,7 +1089,18 @@ const StationRadiosSummary = () => {
               </span>
             )}
           </h2>
+          <div className="flex items-center gap-4">
+               <h2 className="text-2xl text-text font-semibold mb-4">
+                Serial number - {config?.config?.serialNumber || "N/A"}
+               </h2>
+          </div>
+          <div className="flex items-center gap-4">
+               <h2 className="text-2xl text-text font-semibold mb-4">
+                Firmware Version - {config?.config?.firmwareVersion || "N/A"}
+               </h2>
+          </div>
         </div>
+
 
         {isLoading && (
           <div className="mb-6 flex items-center justify-center py-8">

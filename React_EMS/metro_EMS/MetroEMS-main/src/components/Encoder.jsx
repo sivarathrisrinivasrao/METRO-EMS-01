@@ -976,7 +976,7 @@ const EncoderSummary = () => {
           }
           className="mb-2 text-text hover:text-text font-semibold flex items-center gap-2"
         >
-          <ArrowLeft size={20} /> Back to Station View
+          <ArrowLeft size={20} /> Back to Station Menu
         </button>
         <div className="flex items-center gap-4">
           <h2 className="text-2xl text-text font-semibold mb-4">
@@ -990,6 +990,16 @@ const EncoderSummary = () => {
               </span>
             )}
           </h2>
+            <div className="flex items-center gap-4">
+               <h2 className="text-2xl text-text font-semibold mb-4">
+                Serial number - {config?.serialNumber || "N/A"}
+               </h2>
+          </div>
+          <div className="flex items-center gap-4">
+               <h2 className="text-2xl text-text font-semibold mb-4">
+                Firmware Version - {config?.firmwareVersion || "N/A"}
+               </h2>
+          </div>
         </div>
 
         {/* {error && (

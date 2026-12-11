@@ -503,7 +503,7 @@ const IoBoxControllerSummary =()=>{
                   }
                   className="mb-2 text-text hover:text-text font-semibold flex items-center gap-2"
                 >
-                  <ArrowLeft size={20} /> Back to Train View
+                  <ArrowLeft size={20} /> Back to Train Menu
                 </button>
         <div className="flex items-center gap-4">
       
