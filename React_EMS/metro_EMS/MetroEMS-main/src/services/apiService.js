@@ -56,6 +56,13 @@ class ApiService {
                 throw new Error(`HTTP ${response.status}: ${response.statusText}`);
             }
 
+            if (options.responseType === 'blob') {
+            return {
+                blob: await response.blob(),
+                headers: response.headers
+            };
+        }
+
             const contentType = response.headers.get('content-type');
             if (contentType && contentType.includes('application/json')) {
                 return await response.json();
@@ -67,7 +74,7 @@ class ApiService {
             throw error;
         }
     }
-
+    
     // Clear authentication token
     clearToken() {
         this.token = null;
@@ -169,6 +176,32 @@ class ApiService {
             body: JSON.stringify({ ip })
         });
     }
+
+     async downloadStationDeviceLogs(payload) {
+        return await this.request('/station/devices/logs/download', {
+            method: 'POST',
+             headers: {
+               'Accept': 'application/zip',
+            'Content-Type': 'application/json',
+            },
+            body: JSON.stringify( payload ),
+            responseType: "blob"
+        });
+    }
+
+      async downloadTrainDeviceLogs(payload) {
+        return await this.request('/trains/devices/logs/download', {
+            method: 'POST',
+             headers: {
+               'Accept': 'application/zip',
+            'Content-Type': 'application/json',
+            },
+            body: JSON.stringify( payload ),
+            responseType: "blob"
+        });
+    }
+
+
 
     async startSession(ip, deviceType, user, opts = {}) {
         const payload = { ip, device_type: deviceType, user };

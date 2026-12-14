@@ -22,6 +22,8 @@ import {
   AlertCircle,
   Loader,
   SettingsIcon,
+  Loader2,
+  Download,
 } from "lucide-react";
 import trainradiosService from "../services/trainradiosService";
 import encoderService from "../services/encoderService";
@@ -128,6 +130,101 @@ function StationView() {
   const [discoverySucceeded, setDiscoverySucceeded] = useState(false);
   const [loadingDeviceId, setLoadingDeviceId] = useState(null);
   const [showSettings, setShowSettings] = useState(false);
+
+  
+const DeviceSection = ({
+  title,
+  devices = [],
+  count,
+  icon: Icon,
+  handleDeviceClick,
+  loadingDeviceId,
+}) => {
+
+  // Create fixed device positions
+  const deviceSlots = Array.from({ length: count }, (_, index) => {
+    return devices[index] || null;
+  });
+
+  return (
+    <div className="mb-6">
+
+      <h3 className="text-lg font-bold text-text mb-3">
+        {title}
+      </h3>
+
+      <div className="grid grid-cols-2 sm:grid-cols-2 gap-4">
+
+        {deviceSlots.map((device, idx) => {
+
+          const deviceId = device?.id || device?.label;
+
+          return (
+            <button
+              key={idx}
+              disabled={!device || loadingDeviceId !== null}
+              onClick={() => {
+                if (device) {
+                  handleDeviceClick(device, title);
+                }
+              }}
+              className={`rounded-2xl shadow-xl flex flex-col items-center justify-center
+                w-[118px] h-[118px] transition
+                ${
+                  !device
+                    ? "bg-gray-500 cursor-not-allowed"
+                    : loadingDeviceId === deviceId
+                    ? "bg-gray-400 cursor-not-allowed"
+                    : loadingDeviceId !== null
+                    ? "bg-buttonPrimary cursor-not-allowed"
+                    : "bg-buttonPrimary cursor-pointer hover:scale-105"
+                }`}
+            >
+
+              {!device ? (
+                <>
+                  <Icon size={36} className="text-black-400 mb-2" />
+
+                  <div className="text-black-400 text-xs font-semibold">
+                    No Device
+                  </div>
+                </>
+              ) : loadingDeviceId === deviceId ? (
+
+                <Loader2
+                  size={28}
+                  className="animate-spin text-text mb-2"
+                />
+
+              ) : (
+
+                <Icon size={36} className="text-text mb-2" />
+
+              )}
+
+              {device && (
+                <>
+                  <div className="text-text text-xs font-semibold text-center">
+                    {device.sysName}
+                  </div>
+
+                  <div className="text-text text-xs mt-1 text-center">
+                    {device.radioMode}
+                    <br />
+                    {device.deviceType}
+                  </div>
+                </>
+              )}
+
+            </button>
+          );
+        })}
+
+      </div>
+    </div>
+  );
+};
+
 
   // Check backend connection (only needed for Station Radios and similar)
   useEffect(() => {
@@ -679,6 +776,71 @@ function StationView() {
       setShowStationDevices(true);
     }
   }, [location.state]);
+  
+
+const getNBDevices = (devices = []) =>
+  devices.filter((device) =>
+    device.radioMode?.startsWith("NB")
+  );
+
+const getSBDevices = (devices = []) =>
+  devices.filter((device) =>
+    device.radioMode?.startsWith("SB")
+  );
+
+const handleDownloadLogs = async (direction) => {
+  try {
+    const filterDevices = (devices = []) =>
+      devices
+        .filter((device) =>
+          device.radioMode?.startsWith(direction)
+        )
+        .filter((device) => device.active !== false)
+        .map((device) => device.ip || device.label);
+
+    const payload = {
+      stationradio: filterDevices(deviceData.station),
+      transcoder: filterDevices(deviceData.transcoder),
+      // encoder: filterDevices(deviceData.encoder),
+      direction,
+    };
+
+    console.log("Download Logs Payload:", payload);
+
+    // API call
+    const response = await apiService.downloadStationDeviceLogs(payload);
+
+    // Get actual Blob
+    const blob = response.blob;
+
+    // Get filename from backend
+    const contentDisposition = response.headers.get("content-disposition");
+
+    const filename =
+      contentDisposition?.match(/filename="?([^"]+)"?/)?.[1] ||
+      `${direction}_Device_Logs.zip`;
+
+    // Download file
+    const url = window.URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = response.filename || filename;
+
+    document.body.appendChild(link);
+    link.click();
+
+    document.body.removeChild(link);
+
+    window.URL.revokeObjectURL(url);
+
+  } catch (error) {
+    console.error("Error downloading logs:", error);
+  }
+};
+
+
+  
 
   return (
     <>
@@ -762,7 +924,7 @@ function StationView() {
                                                         disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isDiscovering ? (
-                      <Loader size={16} className="animate-spin" />
+                      <Loader2 size={16} className="animate-spin" />
                     ) : (
                       <RefreshCw size={16} />
                     )}
@@ -770,7 +932,7 @@ function StationView() {
                   </button>
                 </div>
               </div>
-              {showStationDevices && (
+              {/* {showStationDevices && (
                 <div className="mt-10 space-y-10">
                   <div className="grid grid-cols-6 sm:grid-cols-6 gap-4">
                     {deviceData.station.map((device, idx) => (
@@ -779,19 +941,10 @@ function StationView() {
                         onClick={() =>
                           handleDeviceClick(device, "Station Radios")
                         }
-                        // disabled={
-                        //   loadingDeviceId === (device.id || device.label)
-                        // }
                         disabled={loadingDeviceId !== null}
                         className={`rounded-2xl shadow-xl flex flex-col items-center justify-center
                                                           w-[118px] h-[118px] mx-auto transition
                                                           ${
-                                                            // loadingDeviceId ===
-                                                            // (device.id ||
-                                                            //   device.label)
-                                                            //   ? "bg-gray-400 cursor-not-allowed"
-                                                            //   : "bg-buttonPrimary from-cyan-400 to-blue-400 hover:scale-105"
-
                                                                loadingDeviceId === (device.id || device.label)
                                                                 ? "bg-gray-400 cursor-not-allowed"
                                                                 : loadingDeviceId !== null
@@ -810,7 +963,6 @@ function StationView() {
 
                         <div className="text-text  text-[12px] font-semibold">
                           {device.sysName} <br />
-                          {/* {device.deviceType} */}
                         </div>
                       </button>
                     ))}
@@ -822,21 +974,12 @@ function StationView() {
                         key={idx}
                         onClick={() => {
                           handleDeviceClick(device, "Transcoder");
-                          // handleStartSession(device, 'transcoder')
                         }}
-                        // disabled={
-                        //   loadingDeviceId === (device.id || device.label)
-                        // }
                         disabled={loadingDeviceId !== null}
                         className={`rounded-2xl shadow-xl
                                                             flex flex-col items-center justify-center
                                                             w-[118px] h-[118px] mx-auto transition
                                                             ${
-                                                              // loadingDeviceId ===
-                                                              // (device.id ||
-                                                              //   device.label)
-                                                              //   ? "bg-gray-400 cursor-not-allowed"
-                                                              //   : "bg-buttonPrimary from-cyan-400 to-blue-400 hover:scale-105"
                                                                 loadingDeviceId === (device.id || device.label)
       ? "bg-gray-400 cursor-not-allowed"
       : loadingDeviceId !== null
@@ -870,19 +1013,11 @@ function StationView() {
                       <button
                         key={idx}
                         onClick={() => handleDeviceClick(device, "Encoder")}
-                        // disabled={
-                        //   loadingDeviceId === (device.id || device.label)
-                        // }
                         disabled={loadingDeviceId !== null}
                         className={`rounded-2xl shadow-xl
                                                           flex flex-col items-center justify-center
                                                           w-[118px] h-[118px] mx-auto transition
                                                           ${
-                                                            // loadingDeviceId ===
-                                                            // (device.id ||
-                                                            //   device.label)
-                                                            //   ? "bg-gray-400 cursor-not-allowed"
-                                                            //   : "bg-buttonPrimary from-cyan-400 to-blue-400 hover:scale-105"
                                                                loadingDeviceId === (device.id || device.label)
       ? "bg-gray-400 cursor-not-allowed"
       : loadingDeviceId !== null
@@ -911,14 +1046,114 @@ function StationView() {
                     ))}
                   </div>
                 </div>
-              )}
+              )} */}
 
-               {/* {discoveryError && (
-                                  <div className="mt-4 flex items-center gap-2 text-red-600 text-sm justify-center">
-                                    <AlertCircle size={14} />
-                                    {discoveryError}
-                                  </div>
-                                )} */}
+       {showStationDevices && (
+  <div className="mt-10">
+
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+
+      {/* LEFT SIDE - NB */}
+      <div className="bg-card rounded-xl p-5 shadow-lg border border-blue-500/20">
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-2xl font-bold text-text">
+            North Bound (NB)
+          </h2>
+
+         <button 
+         onClick={() => handleDownloadLogs("NB")}
+         className="bg-buttonPrimary text-white px-4 py-2 rounded-md flex items-center gap-2">
+            <Download size={18} />
+            Download logs
+          </button>
+        </div>
+
+        {/* NB Station Radios - Fixed 2 */}
+        <DeviceSection
+          title="Station Radios"
+          devices={getNBDevices(deviceData.station)}
+          count={2}
+          icon={Wifi}
+          handleDeviceClick={handleDeviceClick}
+          loadingDeviceId={loadingDeviceId}
+        />
+
+        {/* NB Transcoder - Fixed 1 */}
+        <DeviceSection
+          title="Transcoder"
+          devices={getNBDevices(deviceData.transcoder)}
+          count={1}
+          icon={Tv}
+          handleDeviceClick={handleDeviceClick}
+          loadingDeviceId={loadingDeviceId}
+        />
+
+        {/* NB Encoder - Fixed 1 */}
+        <DeviceSection
+          title="Encoder"
+          devices={getNBDevices(deviceData.encoder)}
+          count={1}
+          icon={Server}
+          handleDeviceClick={handleDeviceClick}
+          loadingDeviceId={loadingDeviceId}
+        />
+
+      </div>
+
+
+      {/* RIGHT SIDE - SB */}
+      <div className="bg-card rounded-xl p-5 shadow-lg border border-green-500/20">
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-2xl font-bold text-text">
+            South Bound (SB)
+          </h2>
+
+         <button 
+          onClick={() => handleDownloadLogs("SB")}
+         className="bg-buttonPrimary text-white px-4 py-2 rounded-md flex items-center gap-2">
+            <Download size={18} />
+            Download logs
+          </button>
+        </div>
+
+        {/* SB Station Radios - Fixed 2 */}
+        <DeviceSection
+          title="Station Radios"
+          devices={getSBDevices(deviceData.station)}
+          count={2}
+          icon={Wifi}
+          handleDeviceClick={handleDeviceClick}
+          loadingDeviceId={loadingDeviceId}
+        />
+
+        {/* SB Transcoder - Fixed 1 */}
+        <DeviceSection
+          title="Transcoder"
+          devices={getSBDevices(deviceData.transcoder)}
+          count={1}
+          icon={Tv}
+          handleDeviceClick={handleDeviceClick}
+          loadingDeviceId={loadingDeviceId}
+        />
+
+        {/* SB Encoder - Fixed 1 */}
+        <DeviceSection
+          title="Encoder"
+          devices={getSBDevices(deviceData.encoder)}
+          count={1}
+          icon={Server}
+          handleDeviceClick={handleDeviceClick}
+          loadingDeviceId={loadingDeviceId}
+        />
+
+      </div>
+
+    </div>
+  </div>
+)}
+
+
+
 
                                   {discoveryError && (
                                   <div

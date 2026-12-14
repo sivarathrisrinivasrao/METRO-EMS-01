@@ -4,7 +4,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import apiService from "../services/apiService";
 import transcoderService from "../services/transcoderService";
 import obcService from "../services/obcService";
-import { HardDrive, SettingsIcon } from "lucide-react";
+import { Download, HardDrive, SettingsIcon } from "lucide-react";
 import {
   Radio,
   Train,
@@ -550,6 +550,58 @@ function TrainView() {
     }
   }, [location.state]);
 
+
+
+  const handleDownloadLogs = async () => { 
+    try {  
+      const payload = { trainradio: discoveredDevices.TR 
+        ? Array.isArray(discoveredDevices.TR) ? 
+        discoveredDevices.TR : [discoveredDevices.TR] 
+        : [],
+        obc: discoveredDevices.OBC
+        ? Array.isArray(discoveredDevices.OBC)
+          ? discoveredDevices.OBC
+          : [discoveredDevices.OBC]
+        : [],
+
+        cabId: trainId,
+          };
+
+          console.log("Train Logs Payload:", payload);
+
+          // API call
+          const response = await apiService.downloadTrainDeviceLogs(payload);
+
+          // Get Blob and headers
+          const blob = response.blob;
+
+          // Get filename from backend
+          const contentDisposition =
+            response.headers.get("content-disposition");
+
+          const filename =
+            contentDisposition?.match(/filename="?([^"]+)"?/)?.[1] ||
+            "Train_Device_Logs.zip";
+
+          // Download ZIP file
+          const url = window.URL.createObjectURL(blob);
+
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = filename;
+
+          document.body.appendChild(link);
+          link.click();
+
+          document.body.removeChild(link);
+          window.URL.revokeObjectURL(url);
+
+          } catch (error) {
+            console.error("Error downloading logs:", error);
+          }
+        };
+
+
   return (
     <>
 
@@ -581,7 +633,7 @@ function TrainView() {
                 Metro Element Management System
               </div>
             </div>
-            <div className="bg-card backdrop-blur-md rounded-2xl shadow-2xl p-8">
+            <div className="bg-card backdrop-blur-md rounded-2xl shadow-2xl p-8 max-w-[900px] min-w-[700px]">
               <button
                 onClick={handleBack}
                 className="mb-6 text-text hover:text-text font-semibold flex items-center gap-2"
@@ -590,7 +642,7 @@ function TrainView() {
                 Dashboard
               </button>
               {/* <div className="flex items-center justify-center mb-6"> */}
-                <div className="flex flex-col items-center justify-center mb-6 gap-4">
+                <div className="flex flex-col items-center justify-center mb-6 gap-4 w-auto max-w-[800px] min-w-[700px]">
                     <h2 className="text-2xl font-bold text-black">Train Menu </h2>
                 <div className="flex items-center gap-4 flex-wrap">
                   <input
@@ -633,8 +685,18 @@ function TrainView() {
                 </div>
               </div>
               {showStationDevices && discoveredDevices && (
-                <div className="mt-10 grid grid-cols-1 sm:grid-cols-6 gap-8">
+                <>
+                 <div className="flex items-center justify-end w-auto max-w-[800px] min-w-[700px]">
+                <button 
+                 onClick={handleDownloadLogs}
+                className="bg-buttonPrimary text-white px-4 py-2 rounded-md flex items-center gap-2">
+                    <Download size={18} />
+                    Download logs
+                  </button>
+                </div>
+                    <div className="mt-4 w-auto max-w-[800px] min-w-[700px] grid grid-cols-1 justify-items-start content-start gap-2 ml-[45px]">
                   {discoveredDevices.TR && (
+                    <div className="flex items-center gap-2 w-auto max-w-[800px] min-w-[700px] ">
                     <button
                       onClick={() => {
                         const device = {
@@ -646,7 +708,7 @@ function TrainView() {
                       }}
                       disabled={loadingDeviceId !== null}
                       className={`rounded-2xl shadow-xl flex flex-col items-center justify-center
-                                                  transition w-[118px] h-[118px] mx-auto
+                                                  transition w-[118px] h-[118px] mr-auto ml-0
                                                   ${
                                                     loadingDeviceId ===
                                                     discoveredDevices.TR
@@ -672,9 +734,24 @@ function TrainView() {
                         {discoveredDevices.TR}
                       </div>
                     </button>
+
+                    <div className="flex flex-col gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="w-3 h-3 rounded-full bg-green-500"></span>
+                      <span className="text-green-600 font-semibold text-sm">
+                        Connected
+                      </span>
+                    </div>
+
+                    <p className="text-text text-sm">
+                      Train Radio is Online
+                    </p>
+                  </div>
+                  </div>
                   )}
 
                   {discoveredDevices.OBC && (
+                      <div className="flex items-center gap-2 w-auto max-w-[800px] min-w-[700px] pr-[35px]">
                     <button
                       onClick={() => {
                         const device = {
@@ -686,7 +763,7 @@ function TrainView() {
                       }}
                       disabled={loadingDeviceId !== null}
                       className={`rounded-2xl shadow-xl flex flex-col items-center justify-center
-                                                  transition w-[118px] h-[118px] mx-auto
+                                                  transition w-[118px] h-[118px] mr-auto ml-0
                                                   ${
                                                     loadingDeviceId ===
                                                     discoveredDevices.OBC
@@ -710,9 +787,24 @@ function TrainView() {
                         {discoveredDevices.OBC}
                       </div>
                     </button>
+
+                     <div className="flex flex-col gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="w-3 h-3 rounded-full bg-green-500"></span>
+                      <span className="text-green-600 font-semibold text-sm">
+                        Connected
+                      </span>
+                    </div>
+
+                    <p className="text-text text-sm">
+                      OBC is Online
+                    </p>
+                  </div>
+                  </div>
                   )}
 
                   {discoveredDevices["IO BOX"] && (
+                      <div className="flex items-center gap-2 max-w-[800px] min-w-[700px] pr-[20px]">
                     <button
                       onClick={() => {
                         const device = {
@@ -725,7 +817,7 @@ function TrainView() {
                       }}
                       disabled={loadingDeviceId !== null}
                       className={`rounded-2xl shadow-xl flex flex-col items-center justify-center
-                                                            transition w-[118px] h-[118px] mx-auto
+                                                            transition w-[118px] h-[118px] mr-auto ml-0
                                                             ${
                                                               loadingDeviceId ===
                                                               discoveredDevices[
@@ -754,8 +846,23 @@ function TrainView() {
                         {discoveredDevices["IO BOX"]}
                       </div>
                     </button>
+
+                     <div className="flex flex-col gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="w-3 h-3 rounded-full bg-green-500"></span>
+                      <span className="text-green-600 font-semibold text-sm">
+                        Connected
+                      </span>
+                    </div>
+
+                    <p className="text-text text-sm">
+                      IO Box is Online
+                    </p>
+                  </div>
+                  </div>
                   )}
                 </div>
+                </>
               )}
 
               {trainIdError && (
