@@ -130,7 +130,7 @@ function StationView() {
   const [discoverySucceeded, setDiscoverySucceeded] = useState(false);
   const [loadingDeviceId, setLoadingDeviceId] = useState(null);
   const [showSettings, setShowSettings] = useState(false);
-
+  const [loadingLogRefresh, setLoadingLogRefresh] = useState(null);
   
 const DeviceSection = ({
   title,
@@ -658,7 +658,7 @@ const DeviceSection = ({
             },
           });
         } catch (err) {
-          console.error(err);
+          // console.error(err);
           // alert(
           //   "Device not found\n\nPossible reasons:\n1. Invalid IP address\n2. Device is down or not reachable",
           // );
@@ -789,6 +789,7 @@ const getSBDevices = (devices = []) =>
   );
 
 const handleDownloadLogs = async (direction) => {
+  setLoadingLogRefresh(direction);
   try {
     const filterDevices = (devices = []) =>
       devices
@@ -801,7 +802,7 @@ const handleDownloadLogs = async (direction) => {
     const payload = {
       stationradio: filterDevices(deviceData.station),
       transcoder: filterDevices(deviceData.transcoder),
-      // encoder: filterDevices(deviceData.encoder),
+      encoder: filterDevices(deviceData.encoder),
       direction,
     };
 
@@ -836,6 +837,8 @@ const handleDownloadLogs = async (direction) => {
 
   } catch (error) {
     console.error("Error downloading logs:", error);
+  } finally {
+    setLoadingLogRefresh(null);
   }
 };
 
@@ -1062,9 +1065,10 @@ const handleDownloadLogs = async (direction) => {
 
          <button 
          onClick={() => handleDownloadLogs("NB")}
+          disabled={loadingLogRefresh !== null}
          className="bg-buttonPrimary text-white px-4 py-2 rounded-md flex items-center gap-2">
             <Download size={18} />
-            Download logs
+               {loadingLogRefresh === "NB" ? "Downloading..." : "Download Logs"}
           </button>
         </div>
 
@@ -1110,9 +1114,10 @@ const handleDownloadLogs = async (direction) => {
 
          <button 
           onClick={() => handleDownloadLogs("SB")}
+           disabled={loadingLogRefresh !== null}
          className="bg-buttonPrimary text-white px-4 py-2 rounded-md flex items-center gap-2">
             <Download size={18} />
-            Download logs
+           {loadingLogRefresh === "SB" ? "Downloading..." : "Download Logs"}
           </button>
         </div>
 
@@ -1130,7 +1135,7 @@ const handleDownloadLogs = async (direction) => {
         <DeviceSection
           title="Transcoder"
           devices={getSBDevices(deviceData.transcoder)}
-          count={1}
+          count={2}
           icon={Tv}
           handleDeviceClick={handleDeviceClick}
           loadingDeviceId={loadingDeviceId}

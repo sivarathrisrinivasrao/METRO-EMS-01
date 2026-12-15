@@ -355,6 +355,20 @@ class EncoderService {
         }
     }
 
+     async getEncoderLogsDownload(ip) {
+        if (!ip) return []; // safety check
+
+        try {
+            const response = await this.request(`/encoder/${ip}/logs/download`, {
+                method: 'GET'
+            });
+            return response;
+        } catch (error) {
+            console.warn('Failed to get encoder logs for IP', ip, error);
+            return [];
+        }
+    }
+
      async getFirmwareList() {
         return await this.request('/firmware/list');
       }

@@ -218,7 +218,7 @@ const discoveredDevices = navState?.discoveredDevices;
             <>
             <div className="mb-4">
               <h3 className="text-lg text-text font-semibold mb-4 text-center">
-               Check Camera Connectivity
+               Check Connectivity
               </h3>
 
               <ul className="space-y-3">

@@ -516,6 +516,16 @@ class ApiService {
             return [];
         }
     }  
+
+    async getStationLogsDownload(sessionId) {
+        try {
+            const response = await this.request(`/device-sessions/${sessionId}/logs/download`);
+            return response;
+        } catch (error) {
+            console.warn('Failed to get device logs:', error);
+            return [];
+        }
+    }  
 }
 
 // Create and export a singleton instance

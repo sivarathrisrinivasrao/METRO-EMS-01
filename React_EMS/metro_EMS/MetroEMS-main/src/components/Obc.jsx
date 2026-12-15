@@ -19,6 +19,7 @@ import SettingsPanel from './setting';
 const tabs = [
   { name: 'Connectivity', icon: <Activity size={18} /> },
   { name: 'Configuration', icon: <Settings size={18} /> },
+  { name: 'File Management', icon: <Settings size={18} /> },
   { name: 'Firmware', icon: <UploadCloud size={18} /> },
   { name: 'Logs', icon: <FileText size={18} /> },
 ];
@@ -152,7 +153,8 @@ const discoveredDevices = location.state?.discoveredDevices;
   const [loadingCurrent, setLoadingCurrent] = useState(false);
 const [loadingBackup, setLoadingBackup] = useState(false);
  const [showSettings, setShowSettings] = useState(false);
-
+ const [loadingLogRefresh, setLoadingLogRefresh] = useState(false);
+const [loadingLogBackupRefresh, setLoadingLogBackupRefresh] = useState(false);
 
       useEffect(() => {
         if (location.state?.activeTab) {
@@ -1341,6 +1343,66 @@ const handleApplyConfiguration = async () => {
   }
 };
 
+
+const handleDownloadObcCurrentLogs = async () => {
+  if (!deviceIp) return;
+    setLoadingLogRefresh(true);
+  try {
+    const rawLogs = await obcService.getCurrentObcDownloadLogs(deviceIp);
+
+    const blob = new Blob([rawLogs], {
+      type: "text/plain",
+    });
+
+    const url = window.URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `OBC_Current_${deviceIp}_logs.txt`;
+
+    document.body.appendChild(link);
+    link.click();
+
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(url);
+
+  } catch (error) {
+    console.error("Error downloading transcoder logs:", error);
+  } finally {
+    setLoadingLogRefresh(false);
+  }
+};
+
+const handleDownloadObcBackupLogs = async () => {
+  if (!deviceIp) return;
+    setLoadingLogBackupRefresh(true);
+  try {
+    const rawLogs = await obcService.getBackupObcDownloadLogs(deviceIp);
+
+    const blob = new Blob([rawLogs], {
+      type: "text/plain",
+    });
+
+    const url = window.URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `OBC_Backup_${deviceIp}_logs.txt`;
+
+    document.body.appendChild(link);
+    link.click();
+
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(url);
+
+  } catch (error) {
+    console.error("Error downloading transcoder logs:", error);
+  } finally {
+    setLoadingLogBackupRefresh(false);
+  }
+};
+
+
     
   return (
     <>
@@ -1405,13 +1467,13 @@ const handleApplyConfiguration = async () => {
   )}
 </h2>
 
-  <div className="flex items-center gap-4">
-               <h2 className="text-2xl text-text font-semibold mb-4">
+  {/* <div className="flex items-center gap-4">
+               <h2 className="text-1xl text-text font-semibold mb-4">
                 Serial number - {config?.serialNumber || "N/A"}
                </h2>
-          </div>
+          </div> */}
           <div className="flex items-center gap-4">
-               <h2 className="text-2xl text-text font-semibold mb-4">
+               <h2 className="text-1xl text-text font-semibold mb-4">
                 Firmware Version - {config?.firmwareVersion || "N/A"}
                </h2>
           </div>
@@ -1589,7 +1651,7 @@ const handleApplyConfiguration = async () => {
                             </div>
                             <div className="w-[250px]">
 
-                    <article className="p-4">
+                    {/* <article className="p-4">
                           <label className="block text-text font-medium mb-1">
                             Select your patch file
                           </label>
@@ -1600,7 +1662,6 @@ const handleApplyConfiguration = async () => {
                                     <span className="truncate min-w-0">
                                       {selectedFilePatch.name}
                                     </span>
-                                    {/* <i className="fa fa-file-text ml-2 flex-shrink-0" aria-hidden="true"></i> */}
                                   </button>
                           ) : ( <div className="mb-3 text-text">
                             {selectedFilePatch ? selectedFilePatch.name : "No file selected"}
@@ -1631,7 +1692,7 @@ const handleApplyConfiguration = async () => {
                             </button>
                           </div>
 
-                        </article>
+                        </article> */}
                         </div>
 
                         </form>
@@ -1694,7 +1755,7 @@ const handleApplyConfiguration = async () => {
                   )}
                 </div>
                 <div className="bg-buttonPrimary rounded-xl p-6 flex flex-col items-start relative">
-                  <div className="text-text text-sm mb-2">Encoder</div>
+                  <div className="text-text text-sm mb-2">Yard Encoder</div>
                   <div className="text-2xl font-bold text-text">Not Connected</div>
                   {isBackendConnected && sessionId && (
                     <div className="absolute top-2 right-2 w-2 h-2 bg-green-400 rounded-full animate-pulse" title="Live Data" />
@@ -1766,6 +1827,61 @@ const handleApplyConfiguration = async () => {
        
             </div>          
           </>
+        )}
+
+
+        {activeTab === 'File Management' && (
+                    <>
+                         <article className="p-4 flex flex-col items-start text-center">
+
+                          <label className="block text-text text-lg font-semibold mb-2 flex justify-start">
+                           Option to update any file to OBC folder
+                          </label>
+
+                          <div className="flex items-center justify-end gap-2 mb-3 mt-6 w-full pr-6">
+                            <div className="text-text flex text-sm max-w-[300px] truncate">
+                             <h1 className="text-text font-semibold text-md whitespace-nowrap pr-2">
+                              Select your OBC patch file : 
+                            </h1>
+                           {selectedFilePatch ? (
+                            <button className="px-1 py-2 mb-2 rounded flex items-center justify-between text-black w-[150px] truncate">
+                                    <span className="truncate min-w-0">
+                                      {selectedFilePatch.name}
+                                    </span>
+                                  </button>
+                          ) : ( <div className="mb-3 text-text">
+                            {selectedFilePatch ? selectedFilePatch.name : "No file selected"}
+                          </div> )}
+                          </div>
+
+                          <input
+                            type="file"
+                            ref={fileInputRef}
+                            className="hidden"
+                            onChange={handleFileChange}
+                          />
+
+                          <div className="flex space-x-2 mb-3">
+                            <button
+                              type="button"
+                              className="bg-buttonPrimary  text-white px-3 py-2 rounded flex items-center"
+                              onClick={handleAttachClick}
+                            >
+                              <i className="fa-solid fa-paperclip text-[rgb(219 234 254)] text-lg"></i>
+                            </button>
+
+                            <button
+                              type="button"
+                              className="bg-buttonPrimary text-white px-3 py-2 rounded flex items-center"
+                              onClick={handleUploadClick}
+                            >
+                              <i className="fa-solid fa-upload text-[rgb(219 234 254)] text-lg"></i> 
+                            </button>
+                          </div>
+                          </div>
+
+                        </article>
+                    </>
         )}
 
         {activeTab === 'Firmware' && (
@@ -1971,6 +2087,20 @@ const handleApplyConfiguration = async () => {
             <div className="flex justify-between items-center mb-4">
               <div className="text-text text-lg font-semibold">System Logs</div>
               <div className="flex gap-2">
+                 <button 
+                  onClick={handleDownloadObcCurrentLogs}
+                   disabled={loadingLogRefresh}
+                    className="bg-buttonPrimary text-white px-4 py-2 rounded-md flex items-center gap-2">
+                      <Download size={18} />
+                       {loadingLogRefresh ? "Downloading..." : "Current Logs"}
+                    </button>
+                 <button 
+                  onClick={handleDownloadObcBackupLogs}
+                   disabled={loadingLogBackupRefresh}
+                    className="bg-buttonPrimary text-white px-4 py-2 rounded-md flex items-center gap-2">
+                      <Download size={18} />
+                       {loadingLogBackupRefresh ? "Downloading..." : "Backup Logs"}
+                    </button>
                <button
                 onClick={handleCurrentLogs}
                 disabled={loadingCurrent}

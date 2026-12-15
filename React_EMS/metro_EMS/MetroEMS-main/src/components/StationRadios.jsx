@@ -166,6 +166,7 @@ const StationRadiosSummary = () => {
   const [troubleStep, setTroubleStep] = useState(1);
   const [loadingRefresh, setLoadingRefresh] = useState(false);
     const [showSettings, setShowSettings] = useState(false);
+    const [loadingLogRefresh, setLoadingLogRefresh] = useState(false);
 
   const systemName = config?.systemName || deviceInfo?.systemName || "Unknown";
 
@@ -1040,6 +1041,37 @@ const StationRadiosSummary = () => {
     handleStationConfigChange("rxAntennas", current);
   };
 
+
+
+  const handleDownloadStationLogs = async () => {
+    if (!targetSessionId) return;
+     setLoadingLogRefresh(true);
+    try {
+      const rawLogs = await apiService.getStationLogsDownload(targetSessionId);
+  
+      const blob = new Blob([rawLogs], {
+        type: "text/plain",
+      });
+  
+      const url = window.URL.createObjectURL(blob);
+  
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `Station_${targetSessionId}_logs.txt`;
+  
+      document.body.appendChild(link);
+      link.click();
+  
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+  
+    } catch (error) {
+      console.error("Error downloading station logs:", error);
+    } finally {
+       setLoadingLogRefresh(false);
+    }
+  };
+
   return (
     <>
      <div className="flex justify-end p-4 fixed top-20 right-0 mr-4 mt-4 z-10">
@@ -1090,12 +1122,12 @@ const StationRadiosSummary = () => {
             )}
           </h2>
           <div className="flex items-center gap-4">
-               <h2 className="text-2xl text-text font-semibold mb-4">
+               <h2 className="text-1xl text-text font-semibold mb-4">
                 Serial number - {config?.config?.serialNumber || "N/A"}
                </h2>
           </div>
           <div className="flex items-center gap-4">
-               <h2 className="text-2xl text-text font-semibold mb-4">
+               <h2 className="text-1xl text-text font-semibold mb-4">
                 Firmware Version - {config?.config?.firmwareVersion || "N/A"}
                </h2>
           </div>
@@ -2008,6 +2040,13 @@ const StationRadiosSummary = () => {
             <div className="flex justify-between items-center mb-4">
               <div className="text-text text-lg font-semibold">System Logs</div>
               <div className="flex gap-2">
+                 <button 
+                  onClick={handleDownloadStationLogs}
+                   disabled={loadingLogRefresh}
+                  className="bg-buttonPrimary text-white px-4 py-2 rounded-md flex items-center gap-2">
+                    <Download size={18} />
+                     {loadingLogRefresh ? "Downloading..." : "Download Logs"}
+                  </button>
                 <button
                   onClick={fetchLogs}
                   disabled={loadingRefresh}

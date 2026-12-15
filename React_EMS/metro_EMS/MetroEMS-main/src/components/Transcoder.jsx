@@ -59,6 +59,7 @@ const TranscoderSummary = ({state}) => {
    const fileRef = useRef(null);
    const [selectedFile, setSelectedFile] = useState(null);
    const [config, setConfig] = useState(initialConfig);
+   const [camResponse, setCamResponse] = useState(null);
    const [monitoring, setMonitoring] = useState({
      signal: '',
      snr: '',
@@ -160,6 +161,7 @@ const deviceData = location.state?.deviceData;
    const [ip, setIp] = useState(""); // default IP
   const [loadingRefresh, setLoadingRefresh] = useState(false);
     const [showSettings, setShowSettings] = useState(false);
+    const [loadingLogRefresh, setLoadingLogRefresh] = useState(false);
    
   
  
@@ -187,6 +189,32 @@ const deviceData = location.state?.deviceData;
       setSelectedTranscoderIp(ip);
     }
   }, []);
+
+
+  useEffect(() => {
+      if (activeTab !== "Connectivity" || !deviceIp) return;
+    
+      const fetchCameraStatus = async () => {
+        try {
+          const resp = await transcoderService.getCameraStatus(deviceIp);
+          setCamResponse(resp);
+          console.log("Camera status response:", resp);
+        } catch (err) {
+          setError("Failed to load configuration");
+        } finally {
+          setIsLoading(false);
+        }
+      };
+
+     fetchCameraStatus();
+
+      const interval = setInterval(() => {
+        fetchCameraStatus();
+      }, 10000);
+
+      return () => clearInterval(interval);
+    
+    }, [activeTab, deviceIp]);
   
   
   
@@ -1069,6 +1097,38 @@ const handleQuadChange = (name, value) => {
   setChangedSections((prev) => ({ ...prev, quad: true }));
 };
 
+
+
+const handleDownloadTranscoderLogs = async () => {
+  if (!deviceIp) return;
+    setLoadingLogRefresh(true);
+  try {
+    const rawLogs = await transcoderService.getTranscoderLogsDownload(deviceIp);
+
+    const blob = new Blob([rawLogs], {
+      type: "text/plain",
+    });
+
+    const url = window.URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `Transcoder_${deviceIp}_logs.txt`;
+
+    document.body.appendChild(link);
+    link.click();
+
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(url);
+
+  } catch (error) {
+    console.error("Error downloading transcoder logs:", error);
+  } finally {
+    setLoadingLogRefresh(false);
+  }
+};
+
+
   return (
 
     <>
@@ -1121,7 +1181,7 @@ const handleQuadChange = (name, value) => {
         </h2>
           
           <div className="flex items-center gap-4">
-           <h2 className="text-2xl text-text font-semibold mb-1">
+           <h2 className="text-1xl text-text font-semibold mb-3">
             Firmware Version - {transcoderStats?.System?.firmware || "N/A"}
             </h2>
           </div>
@@ -1351,7 +1411,7 @@ const handleQuadChange = (name, value) => {
         {activeTab === "Connectivity" && (
                   <>
                       <div>
-                        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-4">
                               <div className="bg-buttonPrimary rounded-xl p-6 flex flex-col items-start relative">
                                 <div className="text-text text-sm mb-2">Temperature</div>
                                 <div className="text-2xl font-bold text-text">{transcoderMonitoring.temperature} c</div>
@@ -1368,57 +1428,49 @@ const handleQuadChange = (name, value) => {
                               )}
                             </div>
                             </div>
-                            <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-                        <div className="bg-buttonPrimary rounded-xl p-6 flex flex-col items-start relative">
+                          
 
-                        <div className="flex w-full justify-between mb-2">
-            <div className="text-text text-sm">Cam 1</div>
-            <div className="text-green-600 text-sm">Up</div>
-          </div>
-                         
-                          {isBackendConnected && sessionId && (
-                            <div className="absolute top-2 right-2 w-2 h-2 bg-green-400 rounded-full animate-pulse" title="Live Data" />
-                          )}
+                      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-4">
+                          {["cam1", "cam2", "cam3", "cam4"].map((camera, index) => {
+                            const cameraInfo = camResponse?.[camera];
+
+                            const isUp = !!cameraInfo?.data?.[camera];
+
+                            return (
+                              <div
+                                key={camera}
+                                className="bg-buttonPrimary rounded-xl p-6 flex flex-col items-start relative"
+                              >
+                                <div className="flex w-full justify-between mb-2">
+                                  <div className="text-text text-sm" style={{paddingRight: '10px'}}>
+                                    Cam {index + 1} - {cameraInfo?.ipAddress || "N/A"}
+                                  </div>
+
+                                  <div className={`text-md font-semibold ${isUp ? "text-green-600" : "text-red-500"}`} style={{paddingTop:'17px'}}>
+                                    {isUp ? "Up" : "Down"}
+                                  </div>
+                                </div>
+
+                                {/* <div className="text-text text-sm">
+                                  {cameraInfo?.ipAddress || "N/A"}
+                                </div> */}
+
+                                {isBackendConnected && sessionId && (
+                                  <div
+                                    className="absolute top-2 right-2 w-2 h-2 bg-green-400 rounded-full animate-pulse"
+                                    title="Live Data"
+                                  />
+                                )}
+                              </div>
+                            );
+                          })}
                         </div>
-                        <div className="bg-buttonPrimary rounded-xl p-6 flex flex-col items-start relative">
 
-                        <div className="flex w-full justify-between mb-2">
-            <div className="text-text text-sm">Cam 2</div>
-            <div className="text-green-600 text-sm">Up</div>
-          </div>
-                         
-                          {isBackendConnected && sessionId && (
-                            <div className="absolute top-2 right-2 w-2 h-2 bg-green-400 rounded-full animate-pulse" title="Live Data" />
-                          )}
-                        </div>
 
-                        <div className="bg-buttonPrimary rounded-xl p-6 flex flex-col items-start relative">
 
-        <div className="flex w-full justify-between mb-2">
-        <div className="text-text text-sm">Cam 3</div>
-        <div className="text-green-600 text-sm">Up</div>
-        </div>
-        
-          {isBackendConnected && sessionId && (
-            <div className="absolute top-2 right-2 w-2 h-2 bg-green-400 rounded-full animate-pulse" title="Live Data" />
-          )}
-        </div>
-
-        <div className="bg-buttonPrimary rounded-xl p-6 flex flex-col items-start relative">
-
-        <div className="flex w-full justify-between mb-2">
-        <div className="text-text text-sm">Cam 4</div>
-        <div className="text-green-600 text-sm">Up</div>
-        </div>
-         
-          {isBackendConnected && sessionId && (
-            <div className="absolute top-2 right-2 w-2 h-2 bg-green-400 rounded-full animate-pulse" title="Live Data" />
-          )}
-        </div>
-                      </div>
 
                       {/* Network Performance Charts */}
-                  <div className="bg-buttonPrimary rounded-xl p-6 mt-4">
+                  <div className="bg-buttonPrimary rounded-xl p-6 mt-2">
                     <div className="text-text mb-3 font-semibold flex items-center gap-2">
                       Network Performance
                       {isBackendConnected && sessionId ? (
@@ -1444,7 +1496,7 @@ const handleQuadChange = (name, value) => {
                     </div>
                   </div>
                     </div>
-                    <div className='flex justify-center mt-6'>
+                    <div className='flex justify-center mt-3'>
                     <button
                     type="button"
                     onClick={() =>{
@@ -1666,6 +1718,15 @@ const handleQuadChange = (name, value) => {
             <div className="flex justify-between items-center mb-4">
               <div className="text-text text-lg font-semibold">System Logs</div>
               <div className="flex gap-2">
+                <button
+                  onClick={handleDownloadTranscoderLogs}
+                  disabled={loadingLogRefresh}
+                  className="bg-buttonPrimary text-white px-4 py-2 rounded-md flex items-center gap-2 disabled:opacity-50"
+                >
+                  <Download size={18} />
+                  {loadingLogRefresh ? "Downloading..." : "Download Logs"}
+                </button>
+
                   <button
                   onClick={fetchLogs}
                   disabled={loadingRefresh}

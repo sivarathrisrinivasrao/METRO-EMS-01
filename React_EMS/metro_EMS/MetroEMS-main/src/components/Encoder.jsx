@@ -149,6 +149,7 @@ const EncoderSummary = () => {
   const [upgradeLogs, setUpgradeLogs] = useState([]);
   const [upgradingRowIndex, setUpgradingRowIndex] = useState(null);
   const [loadingRefresh, setLoadingRefresh] = useState(false);
+  const [loadingLogRefresh, setLoadingLogRefresh] = useState(false);
 
   const [upgradePercent, setUpgradePercent] = useState(null);
   const [upgradeStatus, setUpgradeStatus] = useState("");
@@ -944,6 +945,36 @@ const EncoderSummary = () => {
     return `${d} d ${h} h ${m} m`;
   };
 
+
+  const handleDownloadEncoderLogs = async () => {
+    if (!targetIp) return;
+      setLoadingLogRefresh(true);
+    try {
+      const rawLogs = await encoderService.getEncoderLogsDownload(targetIp);
+  
+      const blob = new Blob([rawLogs], {
+        type: "text/plain",
+      });
+  
+      const url = window.URL.createObjectURL(blob);
+  
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `Encoder_${targetIp}_logs.txt`;
+  
+      document.body.appendChild(link);
+      link.click();
+  
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+  
+    } catch (error) {
+      console.error("Error downloading transcoder logs:", error);
+    } finally {
+      setLoadingLogRefresh(false);
+    }
+  };
+
   return (
     <>
 
@@ -991,12 +1022,12 @@ const EncoderSummary = () => {
             )}
           </h2>
             <div className="flex items-center gap-4">
-               <h2 className="text-2xl text-text font-semibold mb-4">
+               <h2 className="text-1xl text-text font-semibold mb-4">
                 Serial number - {config?.serialNumber || "N/A"}
                </h2>
           </div>
           <div className="flex items-center gap-4">
-               <h2 className="text-2xl text-text font-semibold mb-4">
+               <h2 className="text-1xl text-text font-semibold mb-4">
                 Firmware Version - {config?.firmwareVersion || "N/A"}
                </h2>
           </div>
@@ -1512,6 +1543,13 @@ const EncoderSummary = () => {
           <div>
             <div className="flex justify-between items-center mb-4">
               <div className="text-text text-lg font-semibold">System Logs</div>
+               <button 
+                 onClick={handleDownloadEncoderLogs}
+                   disabled={loadingLogRefresh}
+                  className="bg-buttonPrimary text-white px-4 py-2 rounded-md flex items-center gap-2">
+                    <Download size={18} />
+                   {loadingLogRefresh ? "Downloading..." : "Download Logs"}
+                  </button>
               <div className="flex gap-2">
                 <button
                   onClick={fetchLogs}

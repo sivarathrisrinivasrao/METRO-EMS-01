@@ -131,7 +131,8 @@ function TrainView() {
   const [ioboxDiscoveryStatus, setIoboxDiscoveryStatus] = useState([]);
   const [loadingDeviceId, setLoadingDeviceId] = useState(null);
    const [showSettings, setShowSettings] = useState(false);
-
+  const [loadingLogRefresh, setLoadingLogRefresh] = useState(false);
+  
   // Check backend connection (only needed for Station Radios and similar)
   useEffect(() => {
     const checkBackend = async () => {
@@ -553,6 +554,7 @@ function TrainView() {
 
 
   const handleDownloadLogs = async () => { 
+    setLoadingLogRefresh(true);
     try {  
       const payload = { trainradio: discoveredDevices.TR 
         ? Array.isArray(discoveredDevices.TR) ? 
@@ -598,6 +600,8 @@ function TrainView() {
 
           } catch (error) {
             console.error("Error downloading logs:", error);
+          } finally {
+            setLoadingLogRefresh(false);
           }
         };
 
@@ -689,9 +693,10 @@ function TrainView() {
                  <div className="flex items-center justify-end w-auto max-w-[800px] min-w-[700px]">
                 <button 
                  onClick={handleDownloadLogs}
+                 disabled={loadingLogRefresh}
                 className="bg-buttonPrimary text-white px-4 py-2 rounded-md flex items-center gap-2">
                     <Download size={18} />
-                    Download logs
+                     {loadingLogRefresh ? "Downloading..." : "Download Logs"}
                   </button>
                 </div>
                     <div className="mt-4 w-auto max-w-[800px] min-w-[700px] grid grid-cols-1 justify-items-start content-start gap-2 ml-[45px]">

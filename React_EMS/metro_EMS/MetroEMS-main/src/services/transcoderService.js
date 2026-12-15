@@ -55,6 +55,19 @@ class TranscoderService {
     return res.json();
   }
 
+
+  async safeFetchText(url, { method = "GET", body } = {}) {
+  const res = await fetch(url, {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined
+  });
+
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+  return res.text();
+}
+
   // async discoverTranscoder(ip) {
   //   const base = this.buildBaseUrl(ip);
   //   const resp = await this.safeFetch(`${base}/transcoder/${ip}/discovery`);
@@ -130,6 +143,52 @@ class TranscoderService {
     temp: tempResp.status === "fulfilled" ? uptimeResp.value?.data?.temp : null,
   };
 }
+
+
+
+  async getCameraStatus(ip) {
+  const base = this.buildBaseUrl(ip);
+  const cameras = ["cam1", "cam2", "cam3", "cam4"];
+
+  const results = await Promise.allSettled(
+    cameras.map((camera) =>
+    
+    this.safeFetchText(`${base}/transcoder/${ip}/cameraping/${camera}`, { method: "GET" }),
+  )
+  );
+
+  const parseCameraResponse = (response) => {
+  if (!response) return null;
+
+  const dataLine = response
+    .split("\n")
+    .find(line => line.startsWith("data:"));
+
+  if (!dataLine) return null;
+
+  const data = dataLine.replace(/^data:\s*/, "");
+
+  // Convert Python-style dictionary to JSON
+  return JSON.parse(
+    data.replace(/'/g, '"')
+  );
+};
+
+
+  const cameraData = {};
+
+  cameras.forEach((camera, index) => {
+    if (results[index].status === "fulfilled") {
+      cameraData[camera] = parseCameraResponse(results[index].value);
+    } else {
+      console.error(`${camera} failed:`, results[index].reason);
+      cameraData[camera] = null;
+    }
+  });
+
+  return cameraData;
+}
+
 
 
 
@@ -433,6 +492,17 @@ class TranscoderService {
     const resp = await fetch(url);
 
     return await resp.json();
+  }
+
+   async getTranscoderLogsDownload(ip) {
+    if (!ip) throw new Error("IP required");
+
+    const base = this.buildBaseUrl(ip);
+    const url = `${base}/transcoder/${ip}/logs/download`;
+
+    const resp = await fetch(url);
+
+    return await resp.text();
   }
     
 }
