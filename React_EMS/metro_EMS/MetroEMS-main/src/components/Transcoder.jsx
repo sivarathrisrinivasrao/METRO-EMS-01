@@ -138,7 +138,7 @@ const [canApply, setCanApply] = useState(false);
   const selectedStation = location.state?.selectedStation;
 const deviceData = location.state?.deviceData;
    const isNewDevice = navState.isNewDevice || false;
-   const [activeTab, setActiveTab] = useState(navState.activeTab || 'Configuration');
+   const [activeTab, setActiveTab] = useState(navState.activeTab || 'Connectivity');
    const { deviceInfo, sessionId = null } = location.state || {};
    const [firmwareCompleted, setFirmwareCompleted] = useState(false);
    
@@ -552,7 +552,7 @@ const deviceData = location.state?.deviceData;
     };
 
     updateMonitoring();
-    const interval = setInterval(updateMonitoring, intervalSec * 1000);
+    const interval = setInterval(updateMonitoring, intervalSec * 5000);
     return () => clearInterval(interval);
 
   }, [activeTab, selectedTranscoderIp, config.ipAddress]);
@@ -1443,7 +1443,7 @@ const handleDownloadTranscoderLogs = async () => {
                               >
                                 <div className="flex w-full justify-between mb-2">
                                   <div className="text-text text-sm" style={{paddingRight: '10px'}}>
-                                    Cam {index + 1} - {cameraInfo?.ipAddress || "N/A"}
+                                    Cam {index + 1}  {cameraInfo?.ipAddress || "N/A"}
                                   </div>
 
                                   <div className={`text-md font-semibold ${isUp ? "text-green-600" : "text-red-500"}`} style={{paddingTop:'17px'}}>
@@ -1474,9 +1474,9 @@ const handleDownloadTranscoderLogs = async () => {
                     <div className="text-text mb-3 font-semibold flex items-center gap-2">
                       Network Performance
                       {isBackendConnected && sessionId ? (
-                        <span className="text-xs text-green-400">(Live from device · 1s)</span>
+                        <span className="text-xs text-green-400">(Live from device · 5s)</span>
                       ) : (
-                        <span className="text-xs text-text">(Simulated · 1s)</span>
+                        <span className="text-xs text-text">(Polling · 5s)</span>
                       )}
                     </div>
                     <div className="gap-6">
@@ -1578,12 +1578,14 @@ const handleDownloadTranscoderLogs = async () => {
 
                                 <td className="px-6 py-4 text-center">
                                   {row.status === FIRMWARE_STATUS.DOWNLOAD && (
+                                    <div className="flex items-center gap-2 whitespace-nowrap">
                                     <button
                                       onClick={() => handlePushFirmware(row.filename, i)}
                                       className="px-4 py-1.5 rounded-full text-sm font-semibold text-text bg-blue-600 hover:bg-blue-700"
                                     >
                                       Download
                                     </button>
+                                    </div>
                                   )}
 
                                   {row.status === FIRMWARE_STATUS.DOWNLOADING && (
@@ -1607,6 +1609,7 @@ const handleDownloadTranscoderLogs = async () => {
                                   )}
 
                                   {row.status === FIRMWARE_STATUS.READY && !isNewDevice && (
+                                    <div className="flex items-center gap-2 whitespace-nowrap">
                                     <button
                                       disabled={!isSelected || isBusy}
                                       onClick={() => handleFirmwareUpgrade(row, i)}
@@ -1618,6 +1621,18 @@ const handleDownloadTranscoderLogs = async () => {
                                     >
                                       Upgrade
                                     </button>
+                                    {/* <button
+                                      disabled={!isSelected || isBusy}
+                                      onClick={() => handleFirmwareUpgrade(row, i)}
+                                      className={`px-1 py-1 rounded-full text-sm font-semibold text-white ${
+                                        isSelected && !isBusy
+                                          ? "bg-blue-600 hover:bg-blue-700"
+                                          : "bg-gray-500 cursor-not-allowed"
+                                      }`}
+                                    >
+                                      <i className="fa-solid fa-rotate-right text-sm"></i>
+                                    </button> */}
+                                    </div>
                                   )}
 
                                   
@@ -1647,27 +1662,79 @@ const handleDownloadTranscoderLogs = async () => {
 
 
                                   {row.status === FIRMWARE_STATUS.EXISTS && (
+                                    <div className="flex items-center gap-2 whitespace-nowrap">
                                     <span className="text-green-300 px-3 py-1">
                                       Already Exists
                                     </span>
+                                    <button
+                                      disabled={!isSelected || isBusy}
+                                      onClick={() => handleFirmwareUpgrade(row, i)}
+                                      className={`px-1 py-1 rounded-full text-sm font-semibold text-white ${
+                                        isSelected && !isBusy
+                                          ? "bg-blue-600 hover:bg-blue-700"
+                                          : "bg-gray-500 cursor-not-allowed"
+                                      }`}
+                                    >
+                                      <i className="fa-solid fa-rotate-right text-sm"></i>
+                                    </button>
+                                    </div>
                                   )}
 
                                   {row.status === FIRMWARE_STATUS.CURRENT && (
+                                     <div className="flex items-center gap-2 whitespace-nowrap">
                                     <span className="text-green-400 font-semibold px-3 py-1">
                                       Current
                                     </span>
+                                    <button
+                                      disabled={!isSelected || isBusy}
+                                      onClick={() => handleFirmwareUpgrade(row, i)}
+                                      className={`px-1 py-1 rounded-full text-sm font-semibold text-white ${
+                                        isSelected && !isBusy
+                                          ? "bg-blue-600 hover:bg-blue-700"
+                                          : "bg-gray-500 cursor-not-allowed"
+                                      }`}
+                                    >
+                                      <i className="fa-solid fa-rotate-right text-sm"></i>
+                                    </button>
+                                    </div>
                                   )}
 
                                   {row.status === FIRMWARE_STATUS.UPGRADED && (
+                                  <div className="flex items-center gap-2 whitespace-nowrap">
                                     <span className="text-blue-200 px-3 py-1 rounded-full bg-blue-900/30">
                                       Upgraded
                                     </span>
+                                   <button
+                                      disabled={!isSelected || isBusy}
+                                      onClick={() => handleFirmwareUpgrade(row, i)}
+                                      className={`px-1 py-1 rounded-full text-sm font-semibold text-white ${
+                                        isSelected && !isBusy
+                                          ? "bg-blue-600 hover:bg-blue-700"
+                                          : "bg-gray-500 cursor-not-allowed"
+                                      }`}
+                                    >
+                                      <i className="fa-solid fa-rotate-right text-sm"></i>
+                                    </button>
+                                    </div>
                                   )}
 
                                   {row.status === FIRMWARE_STATUS.FAILED && (
+                                    <div className="flex items-center gap-2 whitespace-nowrap">
                                     <span className="text-red-400 px-3 py-1 rounded-full bg-red-900/30">
                                       Failed
                                     </span>
+                                    <button
+                                      disabled={!isSelected || isBusy}
+                                      onClick={() => handleFirmwareUpgrade(row, i)}
+                                      className={`px-1 py-1 rounded-full text-sm font-semibold text-white ${
+                                        isSelected && !isBusy
+                                          ? "bg-blue-600 hover:bg-blue-700"
+                                          : "bg-gray-500 cursor-not-allowed"
+                                      }`}
+                                    >
+                                      <i className="fa-solid fa-rotate-right text-sm"></i>
+                                    </button>
+                                    </div>
                                   )}
                                 </td>
                               </tr>

@@ -1114,6 +1114,7 @@ const StationRadiosSummary = () => {
               ? "Firmware Installation"
               : `${type
                   ?.replace(/-/g, " ")
+                   .replace(/s$/, "")
                   .replace(/\b\w/g, (c) => c.toUpperCase())}`}
             {config?.config?.ipAddress && (
               <span className="text-lg text-text ml-2">
@@ -1660,14 +1661,14 @@ const StationRadiosSummary = () => {
                           {config?.config?.systemName}{" "}
                         </span>
                       </label>
-                      <label className="block text-text mb-2 mt-4">
+                      {/* <label className="block text-text mb-2 mt-4">
                         Up Time :{" "}
                         <span className="text-lg font-bold">
                           {" "}
                           {config?.config?.sysUpTime}
                         </span>
-                      </label>
-                      <label className="block text-text mb-2 mt-4">
+                      </label> */}
+                      {/* <label className="block text-text mb-2 mt-4">
                         Signal(dBm) :{" "}
                         <span className="text-lg font-bold">
                           {" "}
@@ -1680,7 +1681,7 @@ const StationRadiosSummary = () => {
                           {" "}
                           {config?.config?.noiseLevel}{" "}
                         </span>
-                      </label>
+                      </label> */}
                       <label className="block text-text mb-2 mt-4">
                         Radio Mode :{" "}
                         <span className="text-lg font-bold">
@@ -1695,7 +1696,7 @@ const StationRadiosSummary = () => {
                           {config?.config?.hardwareVersion}{" "}
                         </span>
                       </label>
-                      <label className="block text-text mb-2 mt-4">
+                      {/* <label className="block text-text mb-2 mt-4">
                         Serial Number :{" "}
                         <span className="text-lg font-bold">
                           {" "}
@@ -1708,7 +1709,7 @@ const StationRadiosSummary = () => {
                           {" "}
                           {config?.config?.firmwareVersion}{" "}
                         </span>
-                      </label>
+                      </label> */}
                       <label className="block text-text mb-2 mt-4">
                         Ethernet MAC :{" "}
                         <span className="text-lg font-bold">
@@ -1751,9 +1752,11 @@ const StationRadiosSummary = () => {
                         <label className="inline text-text">
                           <span>Local SNR :</span>
                           <span className="text-lg font-bold">
-                            {monitoring?.local_snr === null
+                            {/* {monitoring?.local_snr === null
                               ? " --"
-                              : monitoring?.local_snr + "dB"}{" "}
+                              : monitoring?.local_snr + "dB"}{" "} */}
+                              {monitoring?.local_snr ?? 0}
+                                {monitoring?.local_snr != null ? "dB" : ""}
                           </span>
                           <SignalStrength value={monitoring.local_snr || 0} />
                         </label>
@@ -1772,6 +1775,13 @@ const StationRadiosSummary = () => {
                         Network Name :{" "}
                         <span className="text-lg font-bold">
                           {config?.config?.networkName}{" "}
+                        </span>
+                      </label>
+                      <label className="block text-text mb-2 mt-4">
+                        Up Time :{" "}
+                        <span className="text-lg font-bold">
+                          {" "}
+                          {config?.config?.sysUpTime}
                         </span>
                       </label>
                       <label className="block text-text mb-2 mt-4">
@@ -1803,9 +1813,12 @@ const StationRadiosSummary = () => {
                         <label className="inline text-text mb-2 mt-4">
                           Remote SNR :
                           <span className="text-lg font-bold">
-                            {monitoring?.remote_snr === null
+                            {/* {monitoring?.remote_snr === null
                               ? " --"
-                              : monitoring?.remote_snr + "dB"}{" "}
+                              : monitoring?.remote_snr + "dB"}{" "} */}
+                              {monitoring?.remote_snr ?? 0}
+                              {monitoring?.remote_snr != null ? "dB" : ""}
+                              {" "}
                           </span>
                           <SignalStrength value={monitoring.remote_snr || 0} />
                         </label>
@@ -1985,9 +1998,31 @@ const StationRadiosSummary = () => {
                                     )}
 
                                   {row.status === "current" && (
+                                     <div className="flex items-center gap-2 whitespace-nowrap">
                                     <span className="text-green-400 font-semibold">
                                       Current
                                     </span>
+                                     <button
+                                      disabled={
+                                        !selectedRows.some(
+                                          (r) => r.filename === row.filename,
+                                        )
+                                      }
+                                      onClick={() =>
+                                        handleFirmwareUpgrade(row, index)
+                                      }
+                                      className={`px-4 py-1.5 rounded-full text-sm font-semibold transition
+                                    ${
+                                      selectedRows.some(
+                                        (r) => r.filename === row.filename,
+                                      )
+                                        ? "bg-blue-600 text-white hover:bg-blue-700"
+                                        : "bg-gray-500 text-gray-300 cursor-not-allowed"
+                                    }`}
+                                    >
+                                      <i className="fa-solid fa-rotate-right text-sm"></i>
+                                    </button>
+                                    </div>
                                   )}
                                 </td>
                               </tr>

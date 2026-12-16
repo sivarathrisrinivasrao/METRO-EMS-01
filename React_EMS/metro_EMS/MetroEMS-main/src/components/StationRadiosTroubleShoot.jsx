@@ -184,7 +184,11 @@ const TroubleshootStationRadios = () => {
               <span>Singnal/Noise :</span>
               <div className="text-text">
               <span className="text-lg font-bold">
-                {linkDetails?.lsignal ?? "--"} dB / {linkDetails?.lnoise ?? "--"} dB
+                {/* {linkDetails?.lsignal != null ? `${linkDetails?.lsignal}dB` : "0"} / {linkDetails?.lnoise != null ? `${linkDetails?.lnoise }dB` : "0"} */}
+                {linkDetails?.lsignal || "0"}
+                  {linkDetails?.lsignal ? "dB" : ""}/
+                  {linkDetails?.lnoise || "0"}
+                  {linkDetails?.lnoise ? "dB" : ""}
               </span>
             </div>
             </label>
@@ -203,7 +207,7 @@ const TroubleshootStationRadios = () => {
 </ul>       
 
         {/* Right Side */}
-        <ul className="space-y-3 pt-[17px]">
+        <ul className="space-y-3 pt-[17px] pl-[52px]">
   {["networkname", "associatedipaddr","remote","rsignal","rsnr"].map(
     (key, index) => {
         if (key === "networkname") {
@@ -273,7 +277,12 @@ const TroubleshootStationRadios = () => {
               <span>Singnal/Noise :</span>
               <div className="text-text">
               <span className="text-lg font-bold">
-                {linkDetails?.rsignal ?? "--"} dB / {linkDetails?.rnoise ?? "--"} dB
+                {/* {linkDetails?.rsignal ?? "--"} dB / {linkDetails?.rnoise ?? "--"} dB */}
+
+                {linkDetails?.rsignal || "0"}
+              {linkDetails?.rsignal ? "dB" : ""} /
+               {linkDetails?.rnoise || "0"}
+                 {linkDetails?.rnoise ? "dB" : ""}
               </span>
             </div>
             </label>

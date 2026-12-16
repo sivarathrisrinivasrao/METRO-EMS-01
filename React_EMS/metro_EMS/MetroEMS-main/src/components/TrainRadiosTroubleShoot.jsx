@@ -193,7 +193,7 @@ const discoveredDevices = navState?.state?.discoveredDevices;
   )}
 </ul>       
 
-        <ul className="space-y-3 pt-[17px]">
+        <ul className="space-y-3 pt-[17px] pl-[52px]">
   {["networkname", "associatedipaddr","remote","rsignal","rsnr"].map(
     (key, index) => {
         if (key === "networkname") {

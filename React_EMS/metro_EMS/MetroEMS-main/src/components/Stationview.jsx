@@ -149,10 +149,6 @@ const DeviceSection = ({
   return (
     <div className="mb-6">
 
-      <h3 className="text-lg font-bold text-text mb-3">
-        {title}
-      </h3>
-
       <div className="grid grid-cols-2 sm:grid-cols-2 gap-4">
 
         {deviceSlots.map((device, idx) => {
@@ -184,6 +180,9 @@ const DeviceSection = ({
               {!device ? (
                 <>
                   <Icon size={36} className="text-black-400 mb-2" />
+                  <h3 className="text-black-400 text-sm font-semibold">
+                    {title}
+                  </h3>
 
                   <div className="text-black-400 text-xs font-semibold">
                     No Device
@@ -878,13 +877,13 @@ const handleDownloadLogs = async (direction) => {
             <div className="bg-card backdrop-blur-md rounded-2xl shadow-2xl p-8">
               <button
                 onClick={handleBack}
-                className="mb-6 text-text hover:text-text font-semibold flex items-center gap-2"
+                className="mb-3 text-text hover:text-text font-semibold flex items-center gap-2"
               >
                 <ArrowRight className="rotate-180" size={20} /> Back to
                 Dashboard
               </button>
               {/* <div className="flex items-center justify-center mb-6"> */}
-                <div className="flex flex-col items-center justify-center mb-6 gap-4">
+                <div className="flex flex-col items-center justify-center mb-3 gap-4">
                 <h2 className="text-2xl font-bold text-black">Station Menu </h2>
 
                 <div className="flex items-center gap-6 flex-wrap">
@@ -1052,13 +1051,13 @@ const handleDownloadLogs = async (direction) => {
               )} */}
 
        {showStationDevices && (
-  <div className="mt-10">
+  <div className="mt-6">
 
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 
       {/* LEFT SIDE - NB */}
       <div className="bg-card rounded-xl p-5 shadow-lg border border-blue-500/20">
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center justify-between mb-3">
           <h2 className="text-2xl font-bold text-text">
             North Bound (NB)
           </h2>
@@ -1107,7 +1106,7 @@ const handleDownloadLogs = async (direction) => {
 
       {/* RIGHT SIDE - SB */}
       <div className="bg-card rounded-xl p-5 shadow-lg border border-green-500/20">
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center justify-between mb-3">
           <h2 className="text-2xl font-bold text-text">
             South Bound (SB)
           </h2>

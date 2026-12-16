@@ -88,6 +88,7 @@ const ObcSummary = () => {
 const fileInputRef = useRef(null); 
   const [selectedFilePatch, setSelectedFilePatch] = useState(null); 
   const [setPatchResponse, setSetPatchResponse] = useState(null);
+  const [connectivityStatus, setConnectivityStatus] = useState([]);
 
   const [obcStats, setObcStats] = useState({
     Network: {
@@ -129,7 +130,7 @@ const trainId = location.state?.trainId;
 const discoveredDevices = location.state?.discoveredDevices;
 
   const isNewDevice = navState.isNewDevice || false;
-  const [activeTab, setActiveTab] = useState(navState.activeTab ||'Configuration');
+  const [activeTab, setActiveTab] = useState(navState.activeTab ||'Connectivity');
   const { deviceInfo, sessionId = null } = location.state || {};
   const [firmwareCompleted, setFirmwareCompleted] = useState(false)
   const [deviceTableData, setDeviceTableData] = useState([]); 
@@ -703,7 +704,7 @@ useEffect(()=>{
     };
   
     updateMonitoring();
-    const interval = setInterval(updateMonitoring, intervalSec * 1000);
+    const interval = setInterval(updateMonitoring, intervalSec * 5000);
     return () => clearInterval(interval);
   
   }, [activeTab, selectedObcIp, config.ipAddress]);
@@ -1403,6 +1404,23 @@ const handleDownloadObcBackupLogs = async () => {
 };
 
 
+ useEffect(() => {
+  if (!deviceIp || activeTab !== "Connectivity") return;
+
+  const fetchConnectivityStatus = async () => {
+    try {
+      const data = await obcService.getConnectivityStatus(deviceIp);
+      setConnectivityStatus(data);
+    } catch (error) {
+      console.error("Failed to fetch connectivity:", error);
+    }
+  };
+
+  fetchConnectivityStatus();
+}, [deviceIp,activeTab]);
+
+
+
     
   return (
     <>
@@ -1746,28 +1764,42 @@ const handleDownloadObcBackupLogs = async () => {
                     <div className="absolute top-2 right-2 w-2 h-2 bg-green-400 rounded-full animate-pulse" title="Live Data" />
                   )}
                 </div>
+                {[
+                  { name: "Train Radio Connectivity", label: "Train Radio" },
+                  { name: "Encoder Connectivity", label: "Yard Encoder" },
+                  { name: "NTP Server Connectivity", label: "NTP Service" }
+                ].map((item) => {
 
-                <div className="bg-buttonPrimary rounded-xl p-6 flex flex-col items-start relative">
-                  <div className="text-text text-sm mb-2">Train Radio</div>
-                  <div className="text-2xl font-bold text-text">Connected</div>
-                  {isBackendConnected && sessionId && (
-                    <div className="absolute top-2 right-2 w-2 h-2 bg-green-400 rounded-full animate-pulse" title="Live Data" />
-                  )}
-                </div>
-                <div className="bg-buttonPrimary rounded-xl p-6 flex flex-col items-start relative">
-                  <div className="text-text text-sm mb-2">Yard Encoder</div>
-                  <div className="text-2xl font-bold text-text">Not Connected</div>
-                  {isBackendConnected && sessionId && (
-                    <div className="absolute top-2 right-2 w-2 h-2 bg-green-400 rounded-full animate-pulse" title="Live Data" />
-                  )}
-                </div>
-                <div className="bg-buttonPrimary rounded-xl p-6 flex flex-col items-start relative">
-                  <div className="text-text text-sm mb-2">NTP Service</div>
-                  <div className="text-2xl font-bold text-text">Up</div>
-                  {isBackendConnected && sessionId && (
-                    <div className="absolute top-2 right-2 w-2 h-2 bg-green-400 rounded-full animate-pulse" title="Live Data" />
-                  )}
-                </div>
+                  const statusInfo = connectivityStatus?.find(
+                    (status) => status.name === item.name
+                  );
+
+                  const isConnected = statusInfo?.status === "success";
+
+                  return (
+                    <div
+                      key={item.name}
+                      className="bg-buttonPrimary rounded-xl p-6 flex flex-col items-start relative"
+                    >
+                      <div className="text-text text-sm mb-2">
+                        {item.label}
+                      </div>
+
+                      <div className={`text-2xl font-bold ${
+                        isConnected ? "text-green-500" : "text-red-500"
+                      }`}>
+                        {isConnected ? "Connected" : "Not Connected"}
+                      </div>
+
+                      {isBackendConnected && sessionId && (
+                        <div
+                          className="absolute top-2 right-2 w-2 h-2 bg-green-400 rounded-full animate-pulse"
+                          title="Live Data"
+                        />
+                      )}
+                    </div>
+                  );
+                })}
               </div>
 
               {/* Network Performance Charts */}
@@ -1777,9 +1809,9 @@ const handleDownloadObcBackupLogs = async () => {
 
               {/* Latency Connectivity */}
               {isBackendConnected && sessionId ? (
-                <span className="text-xs text-text">(Live from device · 1s)</span>
+                <span className="text-xs text-text">(Live from device · 5s)</span>
               ) : (
-                <span className="text-xs text-text">(Simulated · 1s)</span>
+                <span className="text-xs text-text">(Polling · 5s)</span>
               )}
             </div>
             <div className="gap-6">
@@ -1835,7 +1867,7 @@ const handleDownloadObcBackupLogs = async () => {
                          <article className="p-4 flex flex-col items-start text-center">
 
                           <label className="block text-text text-lg font-semibold mb-2 flex justify-start">
-                           Option to update any file to OBC folder
+                           Option to upload file to OBC folder
                           </label>
 
                           <div className="flex items-center justify-end gap-2 mb-3 mt-6 w-full pr-6">
@@ -2013,27 +2045,79 @@ const handleDownloadObcBackupLogs = async () => {
 
 
                                   {row.status === FIRMWARE_STATUS.EXISTS && (
+                                    <div className="flex items-center gap-2 whitespace-nowrap">
                                     <span className="text-green-300 px-3 py-1">
                                        Pushed
                                     </span>
+                                     <button
+                                      disabled={!isSelected || isBusy}
+                                      onClick={() => handleFirmwareUpgrade(row, i)}
+                                      className={`px-4 py-1.5 rounded-full text-sm font-semibold text-white ${
+                                        isSelected && !isBusy
+                                          ? "bg-blue-600 hover:bg-blue-700"
+                                          : "bg-gray-500 cursor-not-allowed"
+                                      }`}
+                                    >
+                                    <i className="fa-solid fa-rotate-right text-sm"></i>
+                                    </button>
+                                    </div>
                                   )}
 
                                   {row.status === FIRMWARE_STATUS.CURRENT && (
+                                    <div className="flex items-center gap-2 whitespace-nowrap">
                                     <span className="text-green-400 font-semibold px-3 py-1">
                                       Current
                                     </span>
+                                     <button
+                                      disabled={!isSelected || isBusy}
+                                      onClick={() => handleFirmwareUpgrade(row, i)}
+                                      className={`px-4 py-1.5 rounded-full text-sm font-semibold text-white ${
+                                        isSelected && !isBusy
+                                          ? "bg-blue-600 hover:bg-blue-700"
+                                          : "bg-gray-500 cursor-not-allowed"
+                                      }`}
+                                    >
+                                    <i className="fa-solid fa-rotate-right text-sm"></i>
+                                    </button>
+                                    </div>
                                   )}
 
                                   {row.status === FIRMWARE_STATUS.UPGRADED && (
+                                     <div className="flex items-center gap-2 whitespace-nowrap">
                                     <span className="text-blue-200 px-3 py-1 rounded-full bg-blue-900/30">
                                       Upgraded
                                     </span>
+                                     <button
+                                      disabled={!isSelected || isBusy}
+                                      onClick={() => handleFirmwareUpgrade(row, i)}
+                                      className={`px-4 py-1.5 rounded-full text-sm font-semibold text-white ${
+                                        isSelected && !isBusy
+                                          ? "bg-blue-600 hover:bg-blue-700"
+                                          : "bg-gray-500 cursor-not-allowed"
+                                      }`}
+                                    >
+                                    <i className="fa-solid fa-rotate-right text-sm"></i>
+                                    </button>
+                                    </div>
                                   )}
 
                                   {row.status === FIRMWARE_STATUS.FAILED && (
+                                     <div className="flex items-center gap-2 whitespace-nowrap">
                                     <span className="text-red-400 px-3 py-1 rounded-full bg-red-900/30">
                                       Failed
                                     </span>
+                                     <button
+                                      disabled={!isSelected || isBusy}
+                                      onClick={() => handleFirmwareUpgrade(row, i)}
+                                      className={`px-4 py-1.5 rounded-full text-sm font-semibold text-white ${
+                                        isSelected && !isBusy
+                                          ? "bg-blue-600 hover:bg-blue-700"
+                                          : "bg-gray-500 cursor-not-allowed"
+                                      }`}
+                                    >
+                                    <i className="fa-solid fa-rotate-right text-sm"></i>
+                                    </button>
+                                    </div>
                                   )}
                                 </td>
                               </tr>
@@ -2087,20 +2171,6 @@ const handleDownloadObcBackupLogs = async () => {
             <div className="flex justify-between items-center mb-4">
               <div className="text-text text-lg font-semibold">System Logs</div>
               <div className="flex gap-2">
-                 <button 
-                  onClick={handleDownloadObcCurrentLogs}
-                   disabled={loadingLogRefresh}
-                    className="bg-buttonPrimary text-white px-4 py-2 rounded-md flex items-center gap-2">
-                      <Download size={18} />
-                       {loadingLogRefresh ? "Downloading..." : "Current Logs"}
-                    </button>
-                 <button 
-                  onClick={handleDownloadObcBackupLogs}
-                   disabled={loadingLogBackupRefresh}
-                    className="bg-buttonPrimary text-white px-4 py-2 rounded-md flex items-center gap-2">
-                      <Download size={18} />
-                       {loadingLogBackupRefresh ? "Downloading..." : "Backup Logs"}
-                    </button>
                <button
                 onClick={handleCurrentLogs}
                 disabled={loadingCurrent}
@@ -2113,8 +2183,14 @@ const handleDownloadObcBackupLogs = async () => {
                 )}
                 Current Logs
               </button>
-              
 
+                 <button 
+                  onClick={handleDownloadObcCurrentLogs}
+                   disabled={loadingLogRefresh}
+                   title="Download OBC Current Logs"
+                    className="bg-buttonPrimary hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center gap-2">
+                       {loadingLogRefresh ? <Loader size={18} className="animate-spin" /> : <Download size={18} />}
+                    </button>
                <button
                 onClick={handleBackupLogs}
                 disabled={loadingBackup}
@@ -2127,6 +2203,13 @@ const handleDownloadObcBackupLogs = async () => {
                 )}
                 Backup Logs
               </button>
+               <button 
+                  onClick={handleDownloadObcBackupLogs}
+                   disabled={loadingLogBackupRefresh}
+                   title="Download OBC Backup Logs"
+                    className="bg-buttonPrimary hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center gap-2">
+                       {loadingLogBackupRefresh ? <Loader size={18} className="animate-spin" /> : <Download size={18} />}
+                    </button>
               </div>
             </div>
            

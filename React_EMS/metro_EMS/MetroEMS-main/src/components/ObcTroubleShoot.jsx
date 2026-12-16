@@ -198,7 +198,7 @@ const discoveredDevices = navState?.discoveredDevices;
                     {item.value === "running" ? (
                       <span className="text-green-400">✔ Running</span>
                     ) : item.value === "failed" ? (
-                      <span className="text-red-400">✖ Failed</span>
+                      <span className="text-red-400 pr-[46px]">✖ Failed</span>
                     ) : (
                       <span className="text-yellow-400 animate-pulse">Checking...</span>
                     )}
@@ -236,7 +236,7 @@ const discoveredDevices = navState?.discoveredDevices;
                         <span className="text-yellow-400 animate-pulse">Checking...</span>
                       )} */}
                       {item.value === "0" ? (
-                        <span className="text-green-400">✔ Pinging</span>
+                        <span className="text-green-400 pr-[32px]">✔ Pinging</span>
                       ) : item.value ? (
                         <span className="text-red-400">✖ Not Pinging</span>
                       ) : (

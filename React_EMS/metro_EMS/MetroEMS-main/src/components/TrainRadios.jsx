@@ -1212,6 +1212,7 @@ const TrainRadiosSummary = () => {
               ? "Firmware Installation"
               : `${type
                   ?.replace(/-/g, " ")
+                  .replace(/s$/, "")
                   .replace(/\b\w/g, (c) => c.toUpperCase())}`}
             {config?.config?.ipAddress && (
               <span className="text-lg text-text ml-2">
@@ -1997,9 +1998,31 @@ const TrainRadiosSummary = () => {
                                     )}
 
                                   {row.status === "current" && (
+                                     <div className="flex items-center gap-2 whitespace-nowrap">
                                     <span className="text-green-400 font-semibold">
                                       Current
                                     </span>
+                                     <button
+                                      disabled={
+                                        !selectedRows.some(
+                                          (r) => r.filename === row.filename,
+                                        )
+                                      }
+                                      onClick={() =>
+                                        handleFirmwareUpgrade(row, index)
+                                      }
+                                      className={`px-4 py-1.5 rounded-full text-sm font-semibold transition
+                                    ${
+                                      selectedRows.some(
+                                        (r) => r.filename === row.filename,
+                                      )
+                                        ? "bg-blue-600 text-white hover:bg-blue-700"
+                                        : "bg-gray-500 text-gray-300 cursor-not-allowed"
+                                    }`}
+                                    >
+                                       <i className="fa-solid fa-rotate-right text-sm"></i>
+                                    </button>
+                                    </div>
                                   )}
                                 </td>
                               </tr>

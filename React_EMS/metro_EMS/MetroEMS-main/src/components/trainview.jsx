@@ -640,13 +640,13 @@ function TrainView() {
             <div className="bg-card backdrop-blur-md rounded-2xl shadow-2xl p-8 max-w-[900px] min-w-[700px]">
               <button
                 onClick={handleBack}
-                className="mb-6 text-text hover:text-text font-semibold flex items-center gap-2"
+                className="mb-3 text-text hover:text-text font-semibold flex items-center gap-2"
               >
                 <ArrowRight className="rotate-180" size={20} /> Back to
                 Dashboard
               </button>
               {/* <div className="flex items-center justify-center mb-6"> */}
-                <div className="flex flex-col items-center justify-center mb-6 gap-4 w-auto max-w-[800px] min-w-[700px]">
+                <div className="flex flex-col items-center justify-center mb-3 gap-4 w-auto max-w-[800px] min-w-[700px]">
                     <h2 className="text-2xl font-bold text-black">Train Menu </h2>
                 <div className="flex items-center gap-4 flex-wrap">
                   <input
@@ -700,8 +700,9 @@ function TrainView() {
                   </button>
                 </div>
                     <div className="mt-4 w-auto max-w-[800px] min-w-[700px] grid grid-cols-1 justify-items-start content-start gap-2 ml-[45px]">
-                  {discoveredDevices.TR && (
-                    <div className="flex items-center gap-2 w-auto max-w-[800px] min-w-[700px] ">
+                    <div className="flex items-center gap-2 w-auto max-w-[800px] min-w-[700px] mb-2">
+                  {discoveredDevices.TR? (
+                        <>
                     <button
                       onClick={() => {
                         const device = {
@@ -752,11 +753,38 @@ function TrainView() {
                       Train Radio is Online
                     </p>
                   </div>
-                  </div>
-                  )}
+                  </> 
+                   ) : (
+                    <>
+                          <button className="rounded-2xl shadow-xl flex flex-col items-center justify-center
+                                                  transition w-[118px] h-[118px] mr-auto ml-0
+                                                  bg-buttonPrimary cursor-pointer from-cyan-400 to-blue-400 hover:scale-105">
+                         <Radio size={36} className="text-black mb-2" />
+                          <div className="text-black text-xs font-semibold">
+                            No Device
+                          </div>
+                          </button>
+                          
+                      {/* </div> */}
+                       <div className="flex flex-col gap-2">
+                    <div className="flex items-end gap-2">
+                      <span className="w-3 h-3 rounded-full bg-green-500"></span>
+                      <span className="text-green-600 font-semibold text-sm">
+                        Not Connected
+                      </span>
+                    </div>
 
-                  {discoveredDevices.OBC && (
-                      <div className="flex items-center gap-2 w-auto max-w-[800px] min-w-[700px] pr-[35px]">
+                    <p className="text-text text-sm">
+                      Train Radio is Offline
+                    </p>
+                  </div>
+                      </>
+                  )}
+                  </div>
+                   <div className="flex items-center gap-2 w-auto max-w-[800px] min-w-[700px] pr-[35px] mb-2">
+                  {discoveredDevices.OBC ? (
+                    <>
+                      {/* <div className="flex items-center gap-2 w-auto max-w-[800px] min-w-[700px] pr-[35px]"> */}
                     <button
                       onClick={() => {
                         const device = {
@@ -805,11 +833,38 @@ function TrainView() {
                       OBC is Online
                     </p>
                   </div>
-                  </div>
-                  )}
+                  </> 
+                   ) : (
+                    <>
+                          <button className="rounded-2xl shadow-xl flex flex-col items-center justify-center
+                                                  transition w-[118px] h-[118px] mr-auto ml-0
+                                                  bg-buttonPrimary cursor-pointer from-cyan-400 to-blue-400 hover:scale-105">
+                         <Cpu size={36} className="text-text mb-3" />
+                          <div className="text-black text-xs font-semibold">
+                            No Device
+                          </div>
+                          </button>
+                          
+                      {/* </div> */}
+                       <div className="flex flex-col gap-2">
+                    <div className="flex items-end gap-2">
+                      <span className="w-3 h-3 rounded-full bg-green-500"></span>
+                      <span className="text-green-600 font-semibold text-sm">
+                        Not Connected
+                      </span>
+                    </div>
 
-                  {discoveredDevices["IO BOX"] && (
-                      <div className="flex items-center gap-2 max-w-[800px] min-w-[700px] pr-[20px]">
+                    <p className="text-text text-sm">
+                      OBC is Offline
+                    </p>
+                  </div>
+                      </>
+
+                  )}
+                  </div>
+                   <div className="flex items-center gap-2 max-w-[800px] min-w-[700px] pr-[20px] mb-2">
+                  {discoveredDevices["IO BOX"] ? (
+                    <>
                     <button
                       onClick={() => {
                         const device = {
@@ -864,8 +919,34 @@ function TrainView() {
                       IO Box is Online
                     </p>
                   </div>
+                  </>
+                  ) : (
+                    <>
+                          <button className="rounded-2xl shadow-xl flex flex-col items-center justify-center
+                                                  transition w-[118px] h-[118px] mr-auto ml-0
+                                                  bg-buttonPrimary cursor-pointer from-cyan-400 to-blue-400 hover:scale-105">
+                        <HardDrive size={36} className="text-text mb-3" />
+                          <div className="text-black text-xs font-semibold">
+                            No Device
+                          </div>
+                          </button>
+                          
+                      {/* </div> */}
+                       <div className="flex flex-col gap-2">
+                    <div className="flex items-end gap-2">
+                      <span className="w-3 h-3 rounded-full bg-green-500"></span>
+                      <span className="text-green-600 font-semibold text-sm">
+                       Not Connected
+                      </span>
+                    </div>
+
+                    <p className="text-text text-sm">
+                       IO Box is Offline
+                    </p>
                   </div>
+                      </>
                   )}
+                </div>
                 </div>
                 </>
               )}

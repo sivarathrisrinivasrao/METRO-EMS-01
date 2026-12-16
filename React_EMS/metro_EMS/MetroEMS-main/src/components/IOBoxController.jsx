@@ -356,7 +356,7 @@ const IoBoxControllerSummary =()=>{
         
         updateMonitoring();
         
-        const interval = setInterval(updateMonitoring, 1000);
+        const interval = setInterval(updateMonitoring, 5000);
         return () => clearInterval(interval);
       }, [activeTab, isBackendConnected, sessionId]);
     
@@ -800,9 +800,9 @@ const IoBoxControllerSummary =()=>{
                 <div className="text-blue-100 mb-3 font-semibold flex items-center gap-2">
                   Network Performance
                   {isBackendConnected && sessionId ? (
-                    <span className="text-xs text-green-400">(Live from device · 1s)</span>
+                    <span className="text-xs text-green-400">(Live from device · 5s)</span>
                   ) : (
-                    <span className="text-xs text-yellow-400">(Simulated · 1s)</span>
+                    <span className="text-xs text-yellow-400">(Polling · 5s)</span>
                   )}
                 </div>
                 <div className="gap-6">
