@@ -760,6 +760,9 @@ function TrainView() {
                                                   transition w-[118px] h-[118px] mr-auto ml-0
                                                   bg-buttonPrimary cursor-pointer from-cyan-400 to-blue-400 hover:scale-105">
                          <Radio size={36} className="text-black mb-2" />
+                         <h3 className="text-black-400 text-sm font-semibold">
+                            Train Radio
+                          </h3>
                           <div className="text-black text-xs font-semibold">
                             No Device
                           </div>
@@ -840,6 +843,9 @@ function TrainView() {
                                                   transition w-[118px] h-[118px] mr-auto ml-0
                                                   bg-buttonPrimary cursor-pointer from-cyan-400 to-blue-400 hover:scale-105">
                          <Cpu size={36} className="text-text mb-3" />
+                         <h3 className="text-black-400 text-sm font-semibold">
+                            OBC
+                          </h3>
                           <div className="text-black text-xs font-semibold">
                             No Device
                           </div>
@@ -926,6 +932,9 @@ function TrainView() {
                                                   transition w-[118px] h-[118px] mr-auto ml-0
                                                   bg-buttonPrimary cursor-pointer from-cyan-400 to-blue-400 hover:scale-105">
                         <HardDrive size={36} className="text-text mb-3" />
+                        <h3 className="text-black-400 text-sm font-semibold">
+                            IO Box
+                          </h3>
                           <div className="text-black text-xs font-semibold">
                             No Device
                           </div>

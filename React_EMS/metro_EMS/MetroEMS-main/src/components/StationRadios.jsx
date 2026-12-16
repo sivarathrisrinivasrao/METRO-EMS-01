@@ -1108,31 +1108,52 @@ const StationRadiosSummary = () => {
           <ArrowLeft size={20} /> Back to Station Menu
         </button>
 
-        <div className="flex items-center gap-4">
-          <h2 className="text-2xl text-text font-semibold mb-4">
+        <div className="flex items-center gap-4 w-full justify-center">
+          <h2 className="text-2xl text-text font-semibold mb-2">
             {isNewDevice && activeTab === "Firmware"
               ? "Firmware Installation"
               : `${type
                   ?.replace(/-/g, " ")
                    .replace(/s$/, "")
                   .replace(/\b\w/g, (c) => c.toUpperCase())}`}
-            {config?.config?.ipAddress && (
-              <span className="text-lg text-text ml-2">
-                - {config.config.ipAddress}
-              </span>
-            )}
           </h2>
-          <div className="flex items-center gap-4">
-               <h2 className="text-1xl text-text font-semibold mb-4">
-                Serial number - {config?.config?.serialNumber || "N/A"}
-               </h2>
-          </div>
-          <div className="flex items-center gap-4">
-               <h2 className="text-1xl text-text font-semibold mb-4">
-                Firmware Version - {config?.config?.firmwareVersion || "N/A"}
-               </h2>
-          </div>
         </div>
+        
+        <div className="grid grid-cols-2 gap-x-8">
+  <div className="flex flex-col items-start">
+    <h2 className="text-md text-text">
+      <span className="font-normal pr-[27px]">IP Address </span>
+     <span className="font-normal">:</span>
+      <span className="font-bold pl-[3px]">
+        {config?.config?.ipAddress || "N/A"}
+      </span>
+    </h2>
+     <h2 className="text-md text-text">
+      <span className="font-normal">Serial Number : </span>
+      <span className="font-bold">
+        {config?.config?.serialNumber || "N/A"}
+      </span>
+    </h2>
+
+  </div>
+
+  <div className="flex flex-col items-start pl-[130px]">
+    <h2 className="text-md text-text">
+      <span className="font-normal">Firmware Version : </span>
+      <span className="font-bold">
+        {config?.config?.firmwareVersion || "N/A"}
+      </span>
+    </h2>
+    <h2 className="text-md text-text">
+      <span className="font-normal">Status  </span>
+      <span className="font-normal pl-[81px] pr-[4px]">:</span>
+      <span className="font-bold text-green-500">{config?.config?.sysUpTime ? "Connected" : "Not Connected"}</span>
+    </h2>
+
+  </div>
+</div>
+
+
 
 
         {isLoading && (
@@ -1747,21 +1768,7 @@ const StationRadiosSummary = () => {
                       </label>
                     </div>
 
-                    <div>
-                      <div>
-                        <label className="inline text-text">
-                          <span>Local SNR :</span>
-                          <span className="text-lg font-bold">
-                            {/* {monitoring?.local_snr === null
-                              ? " --"
-                              : monitoring?.local_snr + "dB"}{" "} */}
-                              {monitoring?.local_snr ?? 0}
-                                {monitoring?.local_snr != null ? "dB" : ""}
-                          </span>
-                          <SignalStrength value={monitoring.local_snr || 0} />
-                        </label>
-                      </div>
-                    </div>
+                  
                   </div>
 
                   {/* Cab Radio Details */}
@@ -1808,7 +1815,78 @@ const StationRadiosSummary = () => {
                       </label>
                     </div>
 
-                    <div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="w-full border border-gray-400 rounded-lg p-3">
+  <div className="grid grid-cols-2 gap-8 h-full">
+
+    {/* Left Side */}
+    <div className="border-r border-gray-300 pr-6">
+
+     {/* Noise */}
+<div className="grid grid-cols-[80px_100px_100px_100px] items-center gap-4 mb-6">
+  <span className="font-semibold">Noise</span>
+
+  <span className="text-left">A1 : 1.2</span>
+
+  <span className="text-left">A2 : 3</span>
+  <span className="text-left">A3 : 3</span>
+</div>
+
+{/* Single */}
+<div className="grid grid-cols-[80px_100px_100px_100px] items-center gap-4">
+  <span className="font-semibold">Single</span>
+
+  <span className="text-left">A1 : 2</span>
+
+  <span className="text-left">A2 : 1.2</span>
+  <span className="text-left">A3 : 3</span>
+</div>
+
+
+        <div>
+                      <div>
+                        <label className="inline text-text">
+                          <span>Local SNR :</span>
+                          <span className="text-lg font-bold">
+                            {/* {monitoring?.local_snr === null
+                              ? " --"
+                              : monitoring?.local_snr + "dB"}{" "} */}
+                              {monitoring?.local_snr ?? 0}
+                                {monitoring?.local_snr != null ? "dB" : ""}
+                          </span>
+                          <SignalStrength value={monitoring.local_snr || 0} />
+                        </label>
+                      </div>
+                    </div>
+    </div>
+
+    {/* Right Side */}
+    <div className="pl-2">
+
+     {/* Noise */}
+<div className="grid grid-cols-[80px_100px_100px_100px] items-center gap-4 mb-6">
+  <span className="font-semibold">Noise</span>
+
+  <span className="text-left">A1 : 1.2</span>
+
+  <span className="text-left">A2 : 3</span>
+  <span className="text-left">A3 : 3</span>
+</div>
+
+{/* Single */}
+<div className="grid grid-cols-[80px_100px_100px_100px] items-center gap-4">
+  <span className="font-semibold">Single</span>
+
+  <span className="text-left">A1 : 2</span>
+
+  <span className="text-left">A2 : 1.2</span>
+  <span className="text-left">A3 : 1.2</span>
+</div>
+
+       <div>
                       <div>
                         <label className="inline text-text mb-2 mt-4">
                           Remote SNR :
@@ -1825,9 +1903,11 @@ const StationRadiosSummary = () => {
                       </div>
                     </div>
                   </div>
+
                 </div>
               </div>
-              <div className="flex justify-center mt-[-54px]">
+
+              <div className="flex justify-center mt-[20px]">
                 <button
                   type="button"
                   onClick={() =>

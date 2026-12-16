@@ -1149,7 +1149,7 @@ const handleDownloadTranscoderLogs = async () => {
           </div>
 
     <div className="min-h-screen flex items-center justify-center bg-primary">
-      <div className="w-full max-w-[896px] max-h-[815px] min-w-[896px] min-h-[815px] mx-auto bg-card backdrop-blur-md rounded-2xl shadow-2xl p-5">
+      <div className="w-full max-w-[896px] max-h-[830px] min-w-[896px] min-h-[828px] mx-auto bg-card backdrop-blur-md rounded-2xl shadow-2xl p-5">
 
        <button
         onClick={async () => {
@@ -1167,23 +1167,39 @@ const handleDownloadTranscoderLogs = async () => {
         <ArrowLeft size={20} /> Back to Station Menu
       </button>
         
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-6 justify-center w-full">
          <h2 className="text-2xl text-text font-semibold mb-4">
           {isNewDevice && activeTab === "Firmware"
             ? "Firmware Installation"
             : `${type?.replace(/-/g, " ").replace(/\b\w/g, c => c.toUpperCase())}`}
-
-          {(selectedTranscoderIp || config?.ipAddress) && (
-            <span className="text-lg text-text ml-2">
-              - {selectedTranscoderIp || config.ipAddress}
-            </span>
-          )}
         </h2>
-          
-          <div className="flex items-center gap-4">
-           <h2 className="text-1xl text-text font-semibold mb-3">
-            Firmware Version - {transcoderStats?.System?.firmware || "N/A"}
+        </div>
+
+         <div className="grid grid-cols-2 gap-x-8">
+          <div className="flex flex-col items-start">
+            <h2 className="text-md text-text">
+              <span className="font-normal pr-[51px]">IP Address </span>
+            <span className="font-normal">:</span>
+              <span className="font-bold pl-[3px]">
+               {selectedTranscoderIp || config?.ipAddress}
+              </span>
             </h2>
+           <h2 className="text-md text-text">
+              <span className="font-normal">Firmware Version : </span>
+              <span className="font-bold">
+                {transcoderStats?.System?.firmware || "N/A"}
+              </span>
+            </h2>
+
+          </div>
+
+          <div className="flex flex-col items-start pl-[130px]">
+            <h2 className="text-md text-text">
+              <span className="font-normal">Status  </span>
+              <span className="font-normal">:</span>
+              <span className="font-bold text-green-500">{transcoderStats?.System?.uptime ? "Connected" : "Not Connected"}</span>
+            </h2>
+
           </div>
         </div>
         
@@ -1446,7 +1462,7 @@ const handleDownloadTranscoderLogs = async () => {
                                     Cam {index + 1}  {cameraInfo?.ipAddress || "N/A"}
                                   </div>
 
-                                  <div className={`text-md font-semibold ${isUp ? "text-green-600" : "text-red-500"}`} style={{paddingTop:'17px'}}>
+                                  <div className={`text-md font-semibold ${isUp ? "text-green-600" : "text-red-500"}`}>
                                     {isUp ? "Up" : "Down"}
                                   </div>
                                 </div>

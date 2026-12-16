@@ -1206,7 +1206,7 @@ const TrainRadiosSummary = () => {
         >
           <ArrowLeft size={20} /> Back to Train Menu
         </button>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 justify-center w-full">
           <h2 className="text-2xl text-text font-semibold mb-4">
             {isNewDevice && activeTab === "Firmware"
               ? "Firmware Installation"
@@ -1214,21 +1214,40 @@ const TrainRadiosSummary = () => {
                   ?.replace(/-/g, " ")
                   .replace(/s$/, "")
                   .replace(/\b\w/g, (c) => c.toUpperCase())}`}
-            {config?.config?.ipAddress && (
-              <span className="text-lg text-text ml-2">
-                - {config.config.ipAddress}
-              </span>
-            )}
           </h2>
-            <div className="flex items-center gap-4">
-               <h2 className="text-1xl text-text font-semibold mb-4">
-                Serial number - {config?.config?.serialNumber || "N/A"}
-               </h2>
+        </div>
+
+           <div className="grid grid-cols-2 gap-x-8">
+          <div className="flex flex-col items-start">
+            <h2 className="text-md text-text">
+              <span className="font-normal pr-[27px]">IP Address </span>
+            <span className="font-normal">:</span>
+              <span className="font-bold pl-[3px]">
+                {config?.config?.ipAddress || "N/A"}
+              </span>
+            </h2>
+            <h2 className="text-md text-text">
+              <span className="font-normal">Serial Number : </span>
+              <span className="font-bold">
+                {config?.config?.serialNumber || "N/A"}
+              </span>
+            </h2>
+
           </div>
-          <div className="flex items-center gap-4">
-               <h2 className="text-1xl text-text font-semibold mb-4">
-                Firmware Version - {config?.config?.firmwareVersion || "N/A"}
-               </h2>
+
+          <div className="flex flex-col items-start pl-[130px]">
+            <h2 className="text-md text-text">
+              <span className="font-normal">Firmware Version : </span>
+              <span className="font-bold">
+                {config?.config?.firmwareVersion || "N/A"}
+              </span>
+            </h2>
+            <h2 className="text-md text-text">
+              <span className="font-normal">Status  </span>
+              <span className="font-normal pl-[81px] pr-[4px]">:</span>
+              <span className="font-bold text-green-500">{config?.config?.sysUpTime ? "Connected" : "Not Connected"}</span>
+            </h2>
+
           </div>
         </div>
 
