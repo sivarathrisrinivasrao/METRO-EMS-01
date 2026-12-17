@@ -147,7 +147,7 @@ const DeviceSection = ({
   });
 
   return (
-    <div className="mb-6">
+    <div className="mb-6 pl-2">
 
       <div className="grid grid-cols-2 sm:grid-cols-2 gap-4">
 
@@ -1065,7 +1065,7 @@ const handleDownloadLogs = async (direction) => {
          <button 
          onClick={() => handleDownloadLogs("NB")}
           disabled={loadingLogRefresh !== null}
-         className="bg-buttonPrimary text-white px-4 py-2 rounded-md flex items-center gap-2">
+         className="bg-buttonPrimary hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2">
             <Download size={18} />
                {loadingLogRefresh === "NB" ? "Downloading..." : "Download Logs"}
           </button>
@@ -1114,7 +1114,7 @@ const handleDownloadLogs = async (direction) => {
          <button 
           onClick={() => handleDownloadLogs("SB")}
            disabled={loadingLogRefresh !== null}
-         className="bg-buttonPrimary text-white px-4 py-2 rounded-md flex items-center gap-2">
+         className="bg-buttonPrimary hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center gap-2">
             <Download size={18} />
            {loadingLogRefresh === "SB" ? "Downloading..." : "Download Logs"}
           </button>
@@ -1134,7 +1134,7 @@ const handleDownloadLogs = async (direction) => {
         <DeviceSection
           title="Transcoder"
           devices={getSBDevices(deviceData.transcoder)}
-          count={2}
+          count={1}
           icon={Tv}
           handleDeviceClick={handleDeviceClick}
           loadingDeviceId={loadingDeviceId}

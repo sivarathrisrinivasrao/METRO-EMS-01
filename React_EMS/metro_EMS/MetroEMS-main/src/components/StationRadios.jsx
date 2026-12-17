@@ -98,11 +98,38 @@ const StationRadiosSummary = () => {
   // const [activeTab, setActiveTab] = useState('Configuration');
   const [config, setConfig] = useState([]);
   const [monitoring, setMonitoring] = useState({
-    local_snr: "",
-    remote_snr: "",
     tx_rate: "",
-    rx_rate: "",
-    latency: "",
+  rx_rate: "",
+
+  local_snr: "",
+  local_snr1: "",
+  local_snr2: "",
+
+  remote_snr: "",
+  remote_snr1: "",
+  remote_snr2: "",
+
+  local_signal: "",
+  local_signal1: "",
+  local_signal2: "",
+
+  remote_signal: "",
+  remote_signal1: "",
+  remote_signal2: "",
+
+  local_noise: "",
+  local_noise1: "",
+  local_noise2: "",
+
+  remote_noise: "",
+  remote_noise1: "",
+  remote_noise2: "",
+
+  primaryBasestation: "",
+  secondaryBasestation: "",
+
+  latency: "",
+  live: false,
   });
 
   const navigate = useNavigate();
@@ -744,6 +771,7 @@ const StationRadiosSummary = () => {
     } else if (activeTab === "Firmware") {
       fetchFirmware();
     } else if (activeTab === "Logs") {
+      fetchConfiguration();
       fetchLogs();
     }
   }, [activeTab, targetIp]);
@@ -1675,7 +1703,7 @@ const StationRadiosSummary = () => {
                     </h1>
 
                     <div>
-                      <label className="block text-text mb-2 mt-4">
+                      <label className="block text-text mb-1 mt-1">
                         System Name :{" "}
                         <span className="text-lg font-bold">
                           {" "}
@@ -1703,63 +1731,63 @@ const StationRadiosSummary = () => {
                           {config?.config?.noiseLevel}{" "}
                         </span>
                       </label> */}
-                      <label className="block text-text mb-2 mt-4">
+                      <label className="block text-text mb-1 mt-1">
                         Radio Mode :{" "}
                         <span className="text-lg font-bold">
                           {" "}
                           {config?.config?.radioMode}{" "}
                         </span>
                       </label>
-                      <label className="block text-text mb-2 mt-4">
+                      <label className="block text-text mb-1 mt-1">
                         Hardware Version :{" "}
                         <span className="text-lg font-bold">
                           {" "}
                           {config?.config?.hardwareVersion}{" "}
                         </span>
                       </label>
-                      {/* <label className="block text-text mb-2 mt-4">
+                      {/* <label className="block text-text mb-1 mt-1">
                         Serial Number :{" "}
                         <span className="text-lg font-bold">
                           {" "}
                           {config?.config?.serialNumber}{" "}
                         </span>
                       </label>
-                      <label className="block text-text mb-2 mt-4">
+                      <label className="block text-text mb-1 mt-1">
                         Firmware Version :{" "}
                         <span className="text-lg font-bold">
                           {" "}
                           {config?.config?.firmwareVersion}{" "}
                         </span>
                       </label> */}
-                      <label className="block text-text mb-2 mt-4">
+                      <label className="block text-text mb-1 mt-1">
                         Ethernet MAC :{" "}
                         <span className="text-lg font-bold">
                           {" "}
                           {config?.config?.EthernetMAC}{" "}
                         </span>
                       </label>
-                      <label className="block text-text mb-2 mt-4">
+                      <label className="block text-text mb-1 mt-1">
                         Wireless MAC :{" "}
                         <span className="text-lg font-bold">
                           {" "}
                           {config?.config?.WiFiMAC}{" "}
                         </span>
                       </label>
-                      <label className="block text-text mb-2 mt-4">
+                      <label className="block text-text mb-1 mt-1">
                         Station Name :{" "}
                         <span className="text-lg font-bold">
                           {" "}
                           {config?.config?.stationname}{" "}
                         </span>
                       </label>
-                      <label className="block text-text mb-2 mt-4">
+                      <label className="block text-text mb-1 mt-1">
                         Associated IP Address :{" "}
                         <span className="text-lg font-bold">
                           {" "}
                           {config?.config?.associatedipaddr}{" "}
                         </span>
                       </label>
-                      <label className="block text-text mb-2 mt-4">
+                      <label className="block text-text mb-1 mt-1">
                         Associated MAC Address :{" "}
                         <span className="text-lg font-bold">
                           {" "}
@@ -1773,39 +1801,39 @@ const StationRadiosSummary = () => {
 
                   {/* Cab Radio Details */}
                   <div className="flex-1">
-                    <h1 className="text-text text-1xl mb-2 mt-4">
+                    <h1 className="text-text font-bold text-1xl mb-1 mt-1">
                       Wireless Details
                     </h1>
 
                     <div>
-                      <label className="block text-text mb-2 mt-4">
+                      <label className="block text-text mb-1 mt-1">
                         Network Name :{" "}
                         <span className="text-lg font-bold">
                           {config?.config?.networkName}{" "}
                         </span>
                       </label>
-                      <label className="block text-text mb-2 mt-4">
+                      <label className="block text-text mb-1 mt-1">
                         Up Time :{" "}
                         <span className="text-lg font-bold">
                           {" "}
                           {config?.config?.sysUpTime}
                         </span>
                       </label>
-                      <label className="block text-text mb-2 mt-4">
+                      <label className="block text-text mb-1 mt-1">
                         Country :{" "}
                         <span className="text-lg font-bold">
                           {" "}
                           {config?.config?.country}{" "}
                         </span>
                       </label>
-                      <label className="block text-text mb-2 mt-4">
+                      <label className="block text-text mb-1 mt-1">
                         BandWidth :{" "}
                         <span className="text-lg font-bold">
                           {" "}
                           {config?.config?.bandwidth}MHz
                         </span>
                       </label>
-                      <label className="block text-text mb-2 mt-4">
+                      <label className="block text-text mb-1 mt-1">
                         Operating Channel ( Frequency ) :{" "}
                         <span className="text-lg font-bold">
                           {" "}
@@ -1819,89 +1847,112 @@ const StationRadiosSummary = () => {
                 </div>
               </div>
 
-              <div className="w-full border border-gray-400 rounded-lg p-3">
+              <div className="w-full border border-gray-400 rounded-lg p-3 mt-[18px]">
   <div className="grid grid-cols-2 gap-8 h-full">
 
     {/* Left Side */}
     <div className="border-r border-gray-300 pr-6">
+       <h2 className="text-lg font-bold mb-2 text-center">Local</h2>
 
      {/* Noise */}
-<div className="grid grid-cols-[80px_100px_100px_100px] items-center gap-4 mb-6">
+<div className="grid grid-cols-[80px_100px_75px_100px] items-center gap-4 mb-6">
   <span className="font-semibold">Noise</span>
 
-  <span className="text-left">A1 : 1.2</span>
+  <span className="text-left">A1 : {monitoring.local_noise1}</span>
 
-  <span className="text-left">A2 : 3</span>
-  <span className="text-left">A3 : 3</span>
+  <span className="text-left">A2 : {monitoring.local_noise2}</span>
 </div>
 
 {/* Single */}
-<div className="grid grid-cols-[80px_100px_100px_100px] items-center gap-4">
+<div className="grid grid-cols-[80px_100px_75px_100px] items-center gap-4">
   <span className="font-semibold">Single</span>
 
-  <span className="text-left">A1 : 2</span>
+  <span className="text-left">A1 : {monitoring.local_signal1}</span>
 
-  <span className="text-left">A2 : 1.2</span>
-  <span className="text-left">A3 : 3</span>
+  <span className="text-left">A2 : {monitoring.local_signal2}</span>
 </div>
 
+  <div className="grid grid-cols-[80px_100px_75px_100px] items-center gap-4 mt-[5px]">
+                       <span className="font-semibold">SNR : </span>
 
-        <div>
-                      <div>
-                        <label className="inline text-text">
-                          <span>Local SNR :</span>
-                          <span className="text-lg font-bold">
-                            {/* {monitoring?.local_snr === null
-                              ? " --"
-                              : monitoring?.local_snr + "dB"}{" "} */}
-                              {monitoring?.local_snr ?? 0}
+                        <div className="flex flex-col">
+    <span>
+      A1 : {monitoring?.local_snr1 ?? 0}
+      {monitoring?.local_snr1 != null ? " dB" : ""}
+    </span>
+  </div>
+
+  <div className="flex flex-col">
+    <span>
+      A2 : {monitoring?.local_snr2 ?? 0}
+      {monitoring?.local_snr2 != null ? " dB" : ""}
+    </span>
+  </div>
+
+                    <div className="flex flex-row items-center gap-2">
+                      <span className="text-text text-lg">
+                        {/* {monitoring?.local_snr === null
+                          ? " --"
+                          : monitoring?.local_snr + "dB"}{" "} */}
+                           {monitoring?.local_snr ?? 0}
                                 {monitoring?.local_snr != null ? "dB" : ""}
-                          </span>
-                          <SignalStrength value={monitoring.local_snr || 0} />
-                        </label>
-                      </div>
-                    </div>
+                      </span>
+                      <SignalStrength value={monitoring?.local_snr || 0} />
+                  </div>
+                  </div>
     </div>
 
     {/* Right Side */}
     <div className="pl-2">
+       <h2 className="text-lg font-bold mb-2 text-center">Remote</h2>
 
      {/* Noise */}
-<div className="grid grid-cols-[80px_100px_100px_100px] items-center gap-4 mb-6">
+<div className="grid grid-cols-[80px_100px_75px_100px] items-center gap-4 mb-6">
   <span className="font-semibold">Noise</span>
 
-  <span className="text-left">A1 : 1.2</span>
+  <span className="text-left">A1 : {monitoring.remote_noise1}</span>
 
-  <span className="text-left">A2 : 3</span>
-  <span className="text-left">A3 : 3</span>
+  <span className="text-left">A2 : {monitoring.remote_noise2}</span>
 </div>
 
 {/* Single */}
-<div className="grid grid-cols-[80px_100px_100px_100px] items-center gap-4">
+<div className="grid grid-cols-[80px_100px_75px_100px] items-center gap-4">
   <span className="font-semibold">Single</span>
 
-  <span className="text-left">A1 : 2</span>
+  <span className="text-left">A1 : {monitoring.remote_signal1}</span>
 
-  <span className="text-left">A2 : 1.2</span>
-  <span className="text-left">A3 : 1.2</span>
+  <span className="text-left">A2 : {monitoring.remote_signal2}</span>
 </div>
 
-       <div>
-                      <div>
-                        <label className="inline text-text mb-2 mt-4">
-                          Remote SNR :
-                          <span className="text-lg font-bold">
-                            {/* {monitoring?.remote_snr === null
-                              ? " --"
-                              : monitoring?.remote_snr + "dB"}{" "} */}
-                              {monitoring?.remote_snr ?? 0}
-                              {monitoring?.remote_snr != null ? "dB" : ""}
-                              {" "}
-                          </span>
-                          <SignalStrength value={monitoring.remote_snr || 0} />
-                        </label>
+
+  <div className="grid grid-cols-[80px_100px_75px_100px] items-center gap-4  mt-[5px]">
+                       <span className="font-semibold">SNR : </span>
+
+                        <div className="flex flex-col">
+                        <span>
+                          A1 : {monitoring?.remote_snr1 ?? 0}
+                          {monitoring?.remote_snr1 != null ? " dB" : ""}
+                        </span>
                       </div>
-                    </div>
+
+                      <div className="flex flex-col">
+                        <span>
+                          A2 : {monitoring?.remote_snr2 ?? 0}
+                          {monitoring?.remote_snr2 != null ? " dB" : ""}
+                        </span>
+                       </div>
+
+                    <div className="flex flex-row items-center gap-2">
+                      <span className="text-text text-lg">
+                        {/* {monitoring?.local_snr === null
+                          ? " --"
+                          : monitoring?.local_snr + "dB"}{" "} */}
+                           {monitoring?.remote_snr ?? 0}
+                                {monitoring?.remote_snr != null ? "dB" : ""}
+                      </span>
+                      <SignalStrength value={monitoring?.remote_snr || 0} />
+                  </div>
+                  </div>
                   </div>
 
                 </div>
@@ -2158,7 +2209,7 @@ const StationRadiosSummary = () => {
                  <button 
                   onClick={handleDownloadStationLogs}
                    disabled={loadingLogRefresh}
-                  className="bg-buttonPrimary text-white px-4 py-2 rounded-md flex items-center gap-2">
+                  className="bg-buttonPrimary hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center gap-2">
                     <Download size={18} />
                      {loadingLogRefresh ? "Downloading..." : "Download Logs"}
                   </button>

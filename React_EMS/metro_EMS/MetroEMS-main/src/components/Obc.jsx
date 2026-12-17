@@ -15,11 +15,13 @@ import {
 } from 'recharts';
 import TroubleshootObc from './ObcTroubleShoot';
 import SettingsPanel from './setting';
+import { FolderOpen } from "lucide-react";
+
 
 const tabs = [
   { name: 'Connectivity', icon: <Activity size={18} /> },
   { name: 'Configuration', icon: <Settings size={18} /> },
-  { name: 'File Management', icon: <Settings size={18} /> },
+  { name: 'File Management', icon: <FolderOpen size={18} /> },
   { name: 'Firmware', icon: <UploadCloud size={18} /> },
   { name: 'Logs', icon: <FileText size={18} /> },
 ];

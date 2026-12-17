@@ -1009,17 +1009,11 @@ const EncoderSummary = () => {
         >
           <ArrowLeft size={20} /> Back to Station Menu
         </button>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 justify-center">
           <h2 className="text-2xl text-text font-semibold mb-4">
             {isNewDevice && activeTab === "Firmware"
               ? "Firmware Installation"
               : `${type?.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())}`}
-
-            {(selectedTranscoderIp || config?.ipAddress) && (
-              <span className="text-lg text-text ml-2">
-                - {selectedTranscoderIp || config.ipAddress}
-              </span>
-            )}
           </h2>
             {/* <div className="flex items-center gap-4">
                <h2 className="text-1xl text-text font-semibold mb-4">
@@ -1056,7 +1050,7 @@ const EncoderSummary = () => {
             <h2 className="text-md text-text">
               <span className="font-normal">Firmware Version : </span>
               <span className="font-bold">
-                {config?.config?.firmwareVersion || "N/A"}
+                {config?.config?.productVersion || "N/A"}
               </span>
             </h2>
             <h2 className="text-md text-text">
@@ -1112,8 +1106,9 @@ const EncoderSummary = () => {
                 <div>
                   <div className="flex items-center gap-1 items-end mb-2">
                     <label className="text-text w-[182px]">
-                      Serial Number :
+                      Serial Number 
                     </label>
+                     <span>:</span>
                     <h6>
                       {" "}
                       <span className=" text-lg font-bold text-text">
@@ -1124,8 +1119,9 @@ const EncoderSummary = () => {
                   </div>
                   <div className="flex items-center gap-1 items-end mb-2">
                     <label className="text-text w-[182px]">
-                      Product Description :
+                      Product Description 
                     </label>
+                     <span>:</span>
                     <h6>
                       {" "}
                       <span className=" text-lg font-bold text-text">
@@ -1135,12 +1131,13 @@ const EncoderSummary = () => {
                     </h6>
                   </div>
                   <div className="flex items-center gap-1 items-end mb-2">
-                    <label className="text-text w-[182px]">UpTime :</label>
+                    <label className="text-text w-[182px]">UpTime </label>
+                    <span>:</span>
                     <h6>
                       {" "}
                       <span className="text-lg font-bold text-text">
                         {" "}
-                        {formatUptime(config?.config?.sysUpTime)}{" "}
+                        {config?.config?.sysUpTime}{" "}
                       </span>
                     </h6>
                   </div>
@@ -1167,7 +1164,7 @@ const EncoderSummary = () => {
                                                     hover:scale-105 transition"
                       >
                         <Download size={18} />
-                        Download
+                        Backup
                       </button>
 
                       {/* Upload Button */}
@@ -1179,7 +1176,7 @@ const EncoderSummary = () => {
                                                     hover:scale-105 transition"
                       >
                         <Upload size={18} />
-                        Upload
+                        Restore
                       </button>
                     </div>
                   </div>
@@ -1268,12 +1265,12 @@ const EncoderSummary = () => {
               </div>
 
               <div className="flex-1">
-                <label className="block text-text mb-2 mt-4">
+                {/* <label className="block text-text mb-2 mt-4">
                   ProductVersion :
                   <span className="text-lg font-bold">
                     {config?.config?.productVersion}
                   </span>
-                </label>
+                </label> */}
               </div>
             </div>
 
@@ -1285,7 +1282,7 @@ const EncoderSummary = () => {
                       <tr className="bg-blue-900/40 text-text text-sm tracking-wider font-medium">
                         <th className="px-6 py-3 text-lg">Camera</th>
                         <th className="px-6 py-3 text-lg">Description</th>
-                        <th className="px-6 py-3 text-lg text-center">
+                        <th className="px-6 py-3 text-lg">
                           Status
                         </th>
                       </tr>
@@ -1348,7 +1345,7 @@ const EncoderSummary = () => {
                                 {row.str}
                               </td>
 
-                              <td className="px-6 py-4 text-center text-md">
+                              <td className="px-6 py-4 text-left text-md">
                                 {camStatus === "running" ? (
                                   <span className="text-green-600 font-semibold">
                                     Running
@@ -1600,14 +1597,14 @@ const EncoderSummary = () => {
           <div>
             <div className="flex justify-between items-center mb-4">
               <div className="text-text text-lg font-semibold">System Logs</div>
+              <div className="flex gap-2">
                <button 
                  onClick={handleDownloadEncoderLogs}
                    disabled={loadingLogRefresh}
-                  className="bg-buttonPrimary text-white px-4 py-2 rounded-md flex items-center gap-2">
+                  className="bg-buttonPrimary hover:bg-blue-600 text-white px-4 py-2 rounded-md flex items-center gap-2">
                     <Download size={18} />
                    {loadingLogRefresh ? "Downloading..." : "Download Logs"}
                   </button>
-              <div className="flex gap-2">
                 <button
                   onClick={fetchLogs}
                   disabled={loadingRefresh}

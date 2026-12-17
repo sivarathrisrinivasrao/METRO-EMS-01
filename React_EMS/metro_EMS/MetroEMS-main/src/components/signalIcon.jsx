@@ -5,7 +5,7 @@ const SignalIconn = ({ getClass }) => {
     <svg
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 -960 960 960"
-      className="h-[90px] w-auto inline ml-[20px] mb-[50px]"
+      className="h-[50px] w-auto inline mb-[20px]"
     >
       <path className={getClass(1)} d="M40-160v-240h120v240H40Z" />
       <path className={getClass(2)} d="M230-160v-320h120v320H230Z" />

@@ -108,6 +108,17 @@ async getDeviceSession(sessionId) {
     }
 
 
+    async getConnectivityStatus(ip) {
+      const base = this.buildBaseUrl(ip);
+      const url = `${base}/obc/${ip}/connectivitycheck`;
+
+      return await this.safeFetch(url, {
+        method: "GET",
+      });
+    }
+
+
+
 
 
     async getObcNetstats(ip) {
@@ -134,6 +145,7 @@ async getDeviceSession(sessionId) {
             const text = await response.text();
         return text ?? [];
       }
+      // /obc/192.168.66.183/servicecheck`;
 
     async getFirmwareList() {
       const url = `http://localhost:${DEFAULT_PORT}/firmware/list`;
@@ -379,6 +391,37 @@ async getDeviceSession(sessionId) {
 
     const base = this.buildBaseUrl(ip);
     const url = `${base}/obc/${ip}/cur/logs`;
+
+    try {
+      const resp = await this.safeFetch(url, { method: "GET" });
+      return resp?.data ?? resp;
+    } catch (err) {
+      console.error(`Failed to fetch logs for ${ip}:`, err);
+      return [];
+    }
+  }
+
+
+  async getCurrentObcDownloadLogs(ip) {
+    if (!ip) throw new Error("IP required");
+
+    const base = this.buildBaseUrl(ip);
+    const url = `${base}/obc/${ip}/cur/logs/download`;
+
+    try {
+      const resp = await this.safeFetch(url, { method: "GET" });
+      return resp?.data ?? resp;
+    } catch (err) {
+      console.error(`Failed to fetch logs for ${ip}:`, err);
+      return [];
+    }
+  }
+
+  async getBackupObcDownloadLogs(ip) {
+    if (!ip) throw new Error("IP required");
+
+    const base = this.buildBaseUrl(ip);
+    const url = `${base}/obc/${ip}/back/logs/download`;
 
     try {
       const resp = await this.safeFetch(url, { method: "GET" });

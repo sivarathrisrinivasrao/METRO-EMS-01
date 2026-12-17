@@ -1804,7 +1804,7 @@ const handleDownloadTranscoderLogs = async () => {
                 <button
                   onClick={handleDownloadTranscoderLogs}
                   disabled={loadingLogRefresh}
-                  className="bg-buttonPrimary text-white px-4 py-2 rounded-md flex items-center gap-2 disabled:opacity-50"
+                  className="bg-buttonPrimary hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center gap-2 disabled:opacity-50"
                 >
                   <Download size={18} />
                   {loadingLogRefresh ? "Downloading..." : "Download Logs"}

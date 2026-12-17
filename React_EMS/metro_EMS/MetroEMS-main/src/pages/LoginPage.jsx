@@ -74,7 +74,7 @@ useEffect(() => {
       }
 
       onLoginSuccess();
-      navigate("/synicview", { replace: true });
+      navigate("/synicview", { replace: true,state: { loginData: data }, });
 
     } catch (err) {
       setError(err.message || "Authentication failed");

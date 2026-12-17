@@ -101,6 +101,12 @@ class ApiService {
     });
     }
 
+    async getCheckTdmSeverStatus() {
+    return await this.request('/tdm/serverstatus', {
+        method: 'GET'
+    });
+    }
+
 
     async getLicenseStatus() {
         return await this.request('/license/status');

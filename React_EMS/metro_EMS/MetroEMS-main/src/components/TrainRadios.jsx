@@ -342,7 +342,7 @@ const TrainRadiosSummary = () => {
           if (monitoringData) {
             // const next = {
             //   signal: Number(
-            //     monitoringData.signal_strength ?? monitoring.signal
+            //     monitoringData.signal_strength ?? monitoring?.signal
             //   ),
             //   local_snr: Number(monitoringData.local_snr ?? monitoring.local_snr),
             //   remote_snr: Number(monitoringData.remote_snr ?? monitoring.remote_snr),
@@ -846,6 +846,7 @@ const TrainRadiosSummary = () => {
     } else if (activeTab === "Firmware") {
       fetchFirmware();
     } else if (activeTab === "Logs") {
+      fetchConfiguration();
       fetchLogs();
     }
   }, [activeTab, targetIp]);
@@ -1763,21 +1764,21 @@ const TrainRadiosSummary = () => {
                 </h1>
 
                 <div>
-                  <label className="block text-text  mb-2 mt-4">
+                  <label className="block text-text  mb-1 mt-1">
                     System Name :{" "}
                     <span className="text-lg font-bold">
                       {" "}
                       {config?.config?.systemName}{" "}
                     </span>
                   </label>
-                  <label className="block text-text mb-2 mt-4">
+                  <label className="block text-text mb-1 mt-1">
                     Up Time :{" "}
                     <span className="text-lg font-bold">
                       {" "}
                       {config?.config?.sysUpTime}
                     </span>
                   </label>
-                  <label className="block text-text mb-2 mt-4">
+                  {/* <label className="block text-text mb-2 mt-4">
                     Signal(dBm) :{" "}
                     <span className="text-lg font-bold">
                       {" "}
@@ -1790,43 +1791,45 @@ const TrainRadiosSummary = () => {
                       {" "}
                       {config?.config?.noiseLevel}{" "}
                     </span>
-                  </label>
-                  <label className="block text-text mb-2 mt-4">
+                  </label> */}
+                  <label className="block text-text mb-1 mt-1">
                     Basename :{" "}
                     <span className="text-lg font-bold">
                       {" "}
                       {config?.config?.basename}{" "}
                     </span>
                   </label>
-                  <label className="block text-text mb-2 mt-4">
+                  <label className="block text-text mb-1 mt-1">
                     Associated IP Address :{" "}
                     <span className="text-lg font-bold">
                       {" "}
                       {config?.config?.associatedipaddr}{" "}
                     </span>
                   </label>
-                  <label className="block text-text mb-2 mt-4">
+                  <label className="block text-text mb-1 mt-1">
+                    Primary Basestation :{" "}
+                    <span className="text-lg font-bold">
+                      {" "}
+                      {config?.config?.primaryBasestation}{" "}
+                    </span>
+                  </label>
+                  <label className="block text-text mb-1 mt-1">
                     Associated MAC Address :{" "}
                     <span className="text-lg font-bold">
                       {" "}
                       {config?.config?.associatedmacaddr}{" "}
                     </span>
                   </label>
+                  {/* <label className="block text-text mb-2 mt-4">
+                    Secondary Basestation  :{" "}
+                    <span className="text-lg font-bold">
+                      {" "}
+                      {config?.config?.secondaryBasestation}{" "}
+                    </span>
+                  </label> */}
                 </div>
 
-                <div>
-                  <div>
-                    <label className="inline text-text mb-2 mt-4">
-                      Local SNR :
-                      <span className="text-text text-lg">
-                        {monitoring?.local_snr === null
-                          ? " --"
-                          : monitoring?.local_snr + "dB"}{" "}
-                      </span>
-                      <SignalStrength value={monitoring?.local_snr || 0} />
-                    </label>
-                  </div>
-                </div>
+               
               </div>
 
               {/* Cab Radio Details */}
@@ -1836,51 +1839,161 @@ const TrainRadiosSummary = () => {
                 </h1>
 
                 <div>
-                  <label className="block text-text mb-2 mt-4">
+                  <label className="block text-text mb-1 mt-1">
                     Network Name :{" "}
                     <span className="text-lg font-bold">
                       {" "}
                       {config?.config?.networkName}{" "}
                     </span>
                   </label>
-                  <label className="block text-text mb-2 mt-4">
+                  <label className="block text-text mb-1 mt-1">
                     Country :{" "}
                     <span className="text-lg font-bold">
                       {" "}
                       {config?.config?.country}{" "}
                     </span>
                   </label>
-                  <label className="block text-text mb-2 mt-4">
+                  <label className="block text-text mb-1 mt-1">
                     BandWidth :{" "}
                     <span className="text-lg font-bold">
                       {" "}
                       {config?.config?.bandwidth}MHz{" "}
                     </span>
                   </label>
-                  <label className="block text-text mb-2 mt-4">
+                  <label className="block text-text mb-1 mt-1">
                     Operating Channel ( Frequency ) :{" "}
                     <span className="text-lg font-bold">
                       {" "}
                       {config?.config?.channel} {config?.config?.frequency}{" "}
                     </span>
                   </label>
+                   <label className="block text-text mb-1 mt-1">
+                    Secondary Basestation  :{" "}
+                    <span className="text-lg font-bold">
+                      {" "}
+                      {config?.config?.secondaryBasestation}{" "}
+                    </span>
+                  </label> 
                 </div>
 
-                <div>
-                  <div>
-                    <label className="inline text-text mb-2 mt-4">
-                      Remote SNR :
-                      <span>
-                        {monitoring?.remote_snr === null
-                          ? " --"
-                          : monitoring?.remote_snr + "dB"}{" "}
-                      </span>
-                      <SignalStrength value={monitoring.remote_snr || 0} />
-                    </label>
-                  </div>
-                </div>
               </div>
             </div>
+
+ <div className="w-full border border-gray-400 rounded-lg p-3 mt-4">
+  <div className="grid grid-cols-2 gap-8 h-full">
+
+    {/* Left Side */}
+    <div className="border-r border-gray-300 pr-6">
+       <h2 className="text-lg font-bold mb-2 text-center">Local</h2>
+
+     {/* Noise */}
+<div className="grid grid-cols-[80px_100px_75px_100px] items-center gap-4 mb-6">
+  <span className="font-semibold">Noise</span>
+
+  <span className="text-left">A1 : {monitoring?.local_noise1}</span>
+
+  <span className="text-left">A2 : {monitoring?.local_noise2}</span>
+</div>
+
+{/* Single */}
+<div className="grid grid-cols-[80px_100px_75px_100px] items-center gap-4">
+  <span className="font-semibold">Single</span>
+
+  <span className="text-left">A1 : {monitoring?.local_signal1}</span>
+
+  <span className="text-left">A2 : {monitoring?.local_signal2}</span>
+</div>
+
+
+        <div>
+                          <div className="grid grid-cols-[80px_100px_75px_100px] items-center gap-4 mt-[5px]">
+                       <span className="font-semibold">SNR : </span>
+
+                        <div className="flex flex-col">
+    <span>
+      A1 : {monitoring?.local_snr1 ?? 0}
+      {monitoring?.local_snr1 != null ? " dB" : ""}
+    </span>
+  </div>
+
+  <div className="flex flex-col">
+    <span>
+      A2 : {monitoring?.local_snr2 ?? 0}
+      {monitoring?.local_snr2 != null ? " dB" : ""}
+    </span>
+  </div>
+
+                    <div className="flex flex-row items-center gap-2">
+                      <span className="text-text text-lg">
+                        {/* {monitoring?.local_snr === null
+                          ? " --"
+                          : monitoring?.local_snr + "dB"}{" "} */}
+                           {monitoring?.local_snr ?? 0}
+                                {monitoring?.local_snr != null ? "dB" : ""}
+                      </span>
+                      <SignalStrength value={monitoring?.local_snr || 0} />
+                  </div>
+                  </div>
+                    </div>
+    </div>
+
+    {/* Right Side */}
+    <div className="pl-2">
+       <h2 className="text-lg font-bold mb-2 text-center">Remote</h2>
+
+     {/* Noise */}
+<div className="grid grid-cols-[80px_100px_75px_100px] items-center gap-4 mb-6">
+  <span className="font-semibold">Noise</span>
+
+  <span className="text-left">A1 : {monitoring?.remote_noise1}</span>
+
+  <span className="text-left">A2 : {monitoring?.remote_noise2}</span>
+</div>
+
+{/* Single */}
+<div className="grid grid-cols-[80px_100px_75px_100px] items-center gap-4">
+  <span className="font-semibold">Single</span>
+
+  <span className="text-left">A1 : {monitoring?.remote_signal1}</span>
+
+  <span className="text-left">A2 : {monitoring?.remote_signal2}</span>
+</div>
+
+                      
+                              <div className="grid grid-cols-[80px_100px_75px_100px] items-center gap-4  mt-[5px]">
+                       <span className="font-semibold">SNR : </span>
+
+                        <div className="flex flex-col">
+                        <span>
+                          A1 : {monitoring?.remote_snr1 ?? 0}
+                          {monitoring?.remote_snr1 != null ? " dB" : ""}
+                        </span>
+                      </div>
+
+                      <div className="flex flex-col">
+                        <span>
+                          A2 : {monitoring?.remote_snr2 ?? 0}
+                          {monitoring?.remote_snr2 != null ? " dB" : ""}
+                        </span>
+                       </div>
+
+                    <div className="flex flex-row items-center gap-2">
+                      <span className="text-text text-lg">
+                        {/* {monitoring?.local_snr === null
+                          ? " --"
+                          : monitoring?.local_snr + "dB"}{" "} */}
+                           {monitoring?.remote_snr ?? 0}
+                                {monitoring?.remote_snr != null ? "dB" : ""}
+                      </span>
+                      <SignalStrength value={monitoring?.remote_snr || 0} />
+                  </div>
+                  </div>
+                </div>
+                </div>
+              </div>
+
+
+
             <div className="flex justify-center mt-6">
               <button
                 type="button"
@@ -2097,7 +2210,7 @@ const TrainRadiosSummary = () => {
                  <button 
                   onClick={handleDownloadTrainLogs}
                    disabled={loadingLogRefresh}
-                    className="bg-buttonPrimary text-white px-4 py-2 rounded-md flex items-center gap-2">
+                    className="bg-buttonPrimary hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center gap-2">
                       <Download size={18} />
                       {loadingLogRefresh ? "Downloading..." : "Download Logs"}
                     </button>

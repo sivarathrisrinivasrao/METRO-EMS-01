@@ -7,11 +7,13 @@ import transcoderService from '../services/transcoderService';
 function SynicView() {
   const navigate = useNavigate();
   const location = useLocation();
+  const loginData = location.state?.loginData;
 
   const [isSyncing, setIsSyncing] = useState(false);
   const [syncSuccess, setSyncSuccess] = useState(false);
   const [discoveryError, setDiscoveryError] = useState('');
   const [checkSyncResult, setCheckSyncResult] = useState(null);
+  const [checkTdmStatus,setCheckTdmStatus] = useState([]);
 
 useEffect(() => {
     const fetchCheckSync = async () => {
@@ -23,6 +25,19 @@ useEffect(() => {
       }
     };
     fetchCheckSync();
+  }, []);
+
+
+  useEffect(() => {
+    const fetchTDMServerStatus = async () => {
+      try {
+        const result = await apiService.getCheckTdmSeverStatus();
+        setCheckTdmStatus(result);
+      } catch (err) {
+        console.error("Check sync failed:", err);
+      }
+    };
+    fetchTDMServerStatus();
   }, []);
 
 
@@ -101,7 +116,7 @@ useEffect(() => {
         <div className="flex justify-center">
           <form
             onSubmit={handleSubmit}
-            className="bg-card backdrop-blur-md rounded-2xl shadow-2xl p-8 w-full max-w-md"
+            className="bg-card backdrop-blur-md rounded-2xl shadow-2xl p-8 w-full max-w-[513px] min-w-[513px]"
           >
             <div className="flex items-center justify-between mb-6">
               <h3 className="text-2xl font-bold text-text">Data Sync</h3>
@@ -118,7 +133,28 @@ useEffect(() => {
               </button>
               
             </div>
-            <div className="flex justify-end">
+            <div className="flex justify-between items-center w-full">
+             <div
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-full ${
+                  checkTdmStatus?.status === "up"
+                    ? "bg-green-100 text-green-700"
+                    : "bg-red-100 text-red-700"
+                }`}
+              >
+                <span
+                  className={`w-2 h-2 rounded-full ${
+                    checkTdmStatus?.status === "up"
+                      ? "bg-green-500"
+                      : "bg-red-500"
+                  }`}
+                ></span>
+
+                <span className="font-semibold text-xs">
+                  {checkTdmStatus?.status === "up"
+                    ? "TDM Server Connected"
+                    : "TDM Server Not Connected"}
+                </span>
+              </div>
             <h3 className="text-text text-sm">Last Sync Time : {checkSyncResult?.time || ""}</h3>
               </div>
             {discoveryError && (
@@ -128,7 +164,7 @@ useEffect(() => {
             )}
 
             {syncSuccess && (
-              <div className="text-green-600 mb-4 font-semibold">
+              <div className="text-green-600 mb-2 font-semibold pt-[19px] text-center">
                 Sync completed successfully!
               </div>
             )}
