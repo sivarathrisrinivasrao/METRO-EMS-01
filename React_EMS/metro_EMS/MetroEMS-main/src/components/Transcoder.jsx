@@ -1178,14 +1178,14 @@ const handleDownloadTranscoderLogs = async () => {
          <div className="grid grid-cols-2 gap-x-8">
           <div className="flex flex-col items-start">
             <h2 className="text-md text-text">
-              <span className="font-normal pr-[51px]">IP Address </span>
+              <span className="font-normal pr-[56px]">IP Address </span>
             <span className="font-normal">:</span>
-              <span className="font-bold pl-[3px]">
+              <span className="font-bold pl-[8px]">
                {selectedTranscoderIp || config?.ipAddress}
               </span>
             </h2>
            <h2 className="text-md text-text">
-              <span className="font-normal">Firmware Version : </span>
+              <span className="font-normal">Firmware Version <span className="font-normal pl-[5px] pr-[5px]">:</span> </span>
               <span className="font-bold">
                 {transcoderStats?.System?.firmware || "N/A"}
               </span>
@@ -1196,7 +1196,7 @@ const handleDownloadTranscoderLogs = async () => {
           <div className="flex flex-col items-start pl-[130px]">
             <h2 className="text-md text-text">
               <span className="font-normal">Status  </span>
-              <span className="font-normal">:</span>
+            <span className="font-normal pl-[5px] pr-[5px]">:</span>
               <span className="font-bold text-green-500">{transcoderStats?.System?.uptime ? "Connected" : "Not Connected"}</span>
             </h2>
 
@@ -1204,15 +1204,15 @@ const handleDownloadTranscoderLogs = async () => {
         </div>
         
         
-        {isLoading && (
+        {/* {isLoading && (
           <div className="mb-6 flex items-center justify-center py-8">
             <div className="text-center">
               <Loader size={32} className="animate-spin text-text mx-auto mb-2" />
               <p className="text-text text-sm">Loading device data...</p>
             </div>
           </div>
-        )}
-        <div className="flex border-b border-blue-700 mb-4">
+        )} */}
+        <div className="flex border-b border-blue-700 mb-4 mt-2">
         
            {tabs.map(tab => {
             const isDisabled = isNewDevice & !firmwareCompleted && tab.name !== 'Firmware';
@@ -1428,7 +1428,7 @@ const handleDownloadTranscoderLogs = async () => {
                   <>
                       <div>
                         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-4">
-                              <div className="bg-buttonPrimary rounded-xl p-6 flex flex-col items-start relative">
+                              <div className="bg-buttonPrimary rounded-xl p-6 pb-1 flex flex-col items-start relative">
                                 <div className="text-text text-sm mb-2">Temperature</div>
                                 <div className="text-2xl font-bold text-text">{transcoderMonitoring.temperature} c</div>
                                 {isBackendConnected && sessionId && (
@@ -1436,7 +1436,7 @@ const handleDownloadTranscoderLogs = async () => {
                                 )}
                               </div>
 
-                            <div className="bg-buttonPrimary rounded-xl p-6 flex flex-col items-start relative">
+                            <div className="bg-buttonPrimary rounded-xl p-6 pb-1  flex flex-col items-start relative">
                               <div className="text-text text-sm mb-2">CPU</div>
                               <div className="text-2xl font-bold text-text">{transcoderMonitoring.cpu}%</div>
                               {isBackendConnected && sessionId && (
@@ -1455,11 +1455,11 @@ const handleDownloadTranscoderLogs = async () => {
                             return (
                               <div
                                 key={camera}
-                                className="bg-buttonPrimary rounded-xl p-6 flex flex-col items-start relative"
+                                className="bg-buttonPrimary rounded-xl p-6 pb-1 flex flex-col items-start relative"
                               >
                                 <div className="flex w-full justify-between mb-2">
                                   <div className="text-text text-sm" style={{paddingRight: '10px'}}>
-                                    Cam {index + 1}  {cameraInfo?.ipAddress || "N/A"}
+                                    Cam {index + 1} <span className='mt-2 inline-block'> {cameraInfo?.ipAddress || "N/A"} </span>
                                   </div>
 
                                   <div className={`text-md font-semibold ${isUp ? "text-green-600" : "text-red-500"}`}>

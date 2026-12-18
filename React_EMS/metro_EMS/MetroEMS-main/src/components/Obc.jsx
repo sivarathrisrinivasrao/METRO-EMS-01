@@ -348,7 +348,8 @@ const [loadingLogBackupRefresh, setLoadingLogBackupRefresh] = useState(false);
   // }, [activeTab, isBackendConnected, sessionId]);
 
 const loadLogs = async (type = "current") => {
-  if (!deviceIp) return;
+     const ip = deviceIp || selectedObcIp
+        if (!ip) return;
 
   try {
     setLoadingLogs(true);
@@ -356,9 +357,9 @@ const loadLogs = async (type = "current") => {
     let logsData;
 
     if (type === "backup") {
-      logsData = await obcService.getBackupLogs(deviceIp);
+      logsData = await obcService.getBackupLogs(ip);
     } else {
-      logsData = await obcService.getCurrentLogs(deviceIp);
+      logsData = await obcService.getCurrentLogs (ip);
     }
 
     setLogs(normalizeLogs(logsData));
@@ -397,7 +398,6 @@ const normalizeLogs = (logs) => {
 
 useEffect(() => {
   if (activeTab !== "Logs") return;
-  if (!deviceIp) return;
 
   loadLogs("current");
 }, [activeTab, deviceIp]);
@@ -443,12 +443,13 @@ useEffect(() => {
 }, [activeTab, deviceIp]);
 
 const handleCurrentLogs = async () => {
-  if (!deviceIp) return;
+  const ip = deviceIp || selectedObcIp
+        if (!ip) return;
 
   try {
     setLoadingCurrent(true);
 
-    const logsData = await obcService.getCurrentLogs(deviceIp);
+    const logsData = await obcService.getCurrentLogs(ip);
       const parsed = normalizeLogs(logsData);
        setLogs(parsed);
     // setLogs(normalizeLogs(logsData));
@@ -462,12 +463,13 @@ const handleCurrentLogs = async () => {
 
 
 const handleBackupLogs = async () => {
-  if (!deviceIp) return;
+ const ip = deviceIp || selectedObcIp
+        if (!ip) return;
 
   try {
     setLoadingBackup(true);
 
-    const logsData = await obcService.getBackupLogs(deviceIp);
+    const logsData = await obcService.getBackupLogs(ip);
      const parsed = normalizeLogs(logsData);
        setLogs(parsed);
     // setLogs(normalizeLogs(logsData));
@@ -537,7 +539,7 @@ const handleBackupLogs = async () => {
 
   useEffect(() => {
     if (activeTab !== "Configuration") return;
-    if (!deviceIp) return;
+    // if (!deviceIp) return;
 
       const controller = new AbortController();
     const signal = controller.signal;
@@ -552,9 +554,11 @@ const handleBackupLogs = async () => {
       try {
         setIsObcLoading(true);
         setError(null);
-  
+        const ip = deviceIp || selectedObcIp
+        if (!ip) return;
+
         // const data = await obcService.getObcConfig(deviceIp);
-        const data = await obcService.getObcConfig(deviceIp, { signal });
+        const data = await obcService.getObcConfig(ip, { signal });
         console.log("OBC RAW:", data);
   
         if (!data?.config) throw new Error("Empty config");
@@ -608,12 +612,11 @@ const handleBackupLogs = async () => {
     // return () => {
     //   cancelled = true;
     // };
-}, [deviceIp,activeTab]);
+}, [deviceIp,activeTab,selectedObcIp]);
 
 
 useEffect(()=>{
   if (activeTab !== "Configuration") return;
-    if (!deviceIp) return;
 
       const controller = new AbortController();
     const signal = controller.signal;
@@ -624,8 +627,10 @@ useEffect(()=>{
       try {
         setIsObcLoading(true);
         setError(null);
+         const ip = deviceIp || selectedObcIp
+        if (!ip) return;
   
-        const data = await obcService.getObcDisk(deviceIp, { signal });
+        const data = await obcService.getObcDisk(ip, { signal });
         console.log("OBC RAW:", data);
   
 
@@ -655,7 +660,7 @@ useEffect(()=>{
     controller.abort();   // 🔥 Cancels API when tab changes
   };
   
-}, [deviceIp,activeTab]);
+}, [deviceIp,activeTab,selectedObcIp]);
 
 
   useEffect(() => {
@@ -1348,10 +1353,11 @@ const handleApplyConfiguration = async () => {
 
 
 const handleDownloadObcCurrentLogs = async () => {
-  if (!deviceIp) return;
+  const ip = deviceIp || selectedObcIp
+        if (!ip) return;
     setLoadingLogRefresh(true);
   try {
-    const rawLogs = await obcService.getCurrentObcDownloadLogs(deviceIp);
+    const rawLogs = await obcService.getCurrentObcDownloadLogs(ip);
 
     const blob = new Blob([rawLogs], {
       type: "text/plain",
@@ -1361,7 +1367,7 @@ const handleDownloadObcCurrentLogs = async () => {
 
     const link = document.createElement("a");
     link.href = url;
-    link.download = `OBC_Current_${deviceIp}_logs.txt`;
+    link.download = `OBC_Current_${ip}_logs.txt`;
 
     document.body.appendChild(link);
     link.click();
@@ -1377,10 +1383,11 @@ const handleDownloadObcCurrentLogs = async () => {
 };
 
 const handleDownloadObcBackupLogs = async () => {
-  if (!deviceIp) return;
+  const ip = deviceIp || selectedObcIp
+        if (!ip) return;
     setLoadingLogBackupRefresh(true);
   try {
-    const rawLogs = await obcService.getBackupObcDownloadLogs(deviceIp);
+    const rawLogs = await obcService.getBackupObcDownloadLogs(ip);
 
     const blob = new Blob([rawLogs], {
       type: "text/plain",
@@ -1390,7 +1397,7 @@ const handleDownloadObcBackupLogs = async () => {
 
     const link = document.createElement("a");
     link.href = url;
-    link.download = `OBC_Backup_${deviceIp}_logs.txt`;
+    link.download = `OBC_Backup_${ip}_logs.txt`;
 
     document.body.appendChild(link);
     link.click();
@@ -1407,11 +1414,13 @@ const handleDownloadObcBackupLogs = async () => {
 
 
  useEffect(() => {
-  if (!deviceIp || activeTab !== "Connectivity") return;
-
+  if (activeTab !== "Connectivity") return;
+  
+   const ip = deviceIp || selectedObcIp
+        if (!ip) return;
   const fetchConnectivityStatus = async () => {
     try {
-      const data = await obcService.getConnectivityStatus(deviceIp);
+      const data = await obcService.getConnectivityStatus(ip);
       setConnectivityStatus(data);
     } catch (error) {
       console.error("Failed to fetch connectivity:", error);
@@ -1419,7 +1428,7 @@ const handleDownloadObcBackupLogs = async () => {
   };
 
   fetchConnectivityStatus();
-}, [deviceIp,activeTab]);
+}, [deviceIp,activeTab,selectedObcIp]);
 
 
 
@@ -1445,7 +1454,7 @@ const handleDownloadObcBackupLogs = async () => {
 
 
     <div className="min-h-screen flex items-center justify-center bg-primary">
-      <div className="w-full max-w-[896px] max-h-[860px] min-w-[896px] min-h-[860px] mx-auto bg-card backdrop-blur-md rounded-2xl shadow-2xl p-5">
+      <div className="w-full max-w-[896px] max-h-[875px] min-w-[896px] min-h-[875px] mx-auto bg-card backdrop-blur-md rounded-2xl shadow-2xl p-5">
         <button
             onClick={() =>
               navigate('/trainview', {
@@ -1485,13 +1494,14 @@ const handleDownloadObcBackupLogs = async () => {
   <div className="flex flex-col items-start">
     <h2 className="text-md text-text">
       <span className="font-normal pr-[50px]">IP Address </span>
-     <span className="font-normal">:</span>
+     <span className="font-normal pl-[5px] pr-[5px]">:</span>
       <span className="font-bold pl-[3px]">
         {selectedObcIp || config?.ipAddress}
       </span>
     </h2>
      <h2 className="text-md text-text">
-      <span className="font-normal">Firmware Version : </span>
+      <span className="font-normal">Firmware Version  </span>
+      <span className="font-normal pl-[5px] pr-[10px]">:</span>
       <span className="font-bold">
        {config?.firmwareVersion || "N/A"}
       </span>
@@ -1502,7 +1512,7 @@ const handleDownloadObcBackupLogs = async () => {
   <div className="flex flex-col items-start pl-[130px]">
     <h2 className="text-md text-text">
       <span className="font-normal">Status  </span>
-      <span className="font-normal">:</span>
+      <span className="font-normal pl-[5px] pr-[10px]">:</span>
       <span className="font-bold text-green-500">{obcStats?.System?.uptime ? "Connected" : "Not Connected"}</span>
     </h2>
 
@@ -1517,7 +1527,7 @@ const handleDownloadObcBackupLogs = async () => {
             </div>
           </div>
         )}
-        <div className="flex border-b border-blue-700 mb-4">
+        <div className="flex border-b border-blue-700 mb-4 mt-2">
 
           {tabs.map(tab => {
             const isDisabled =
@@ -1556,20 +1566,26 @@ const handleDownloadObcBackupLogs = async () => {
                             <div className="flex flex-col gap-4">
                                 <div className="mx-auto text-center w-[150px]">
 
-                                    <label className="block text-text text-lg font-semibold mb-2">
+                                    <label className="block text-text text-lg font-semibold mb-2 pr-[32px]">
                                     Cab:{' '}
                                         {isLoading ? "Loading..." : obcStats?.Network?.carnumber|| "N/A"}
                                     </label>
 
-                                    <label className="block text-text border border-blue-400 rounded-md text-sm mb-2 text-start">
+                                    {/* <label className="block text-text border border-blue-400 rounded-md text-sm mb-2 text-start">
                                         <i className="fas fa-arrow-up fa-1x"></i>{" "}
                                         {isLoading ? "Loading..." :obcStats.System.uptime || "N/A"}
-                                    </label>
+                                    </label> */}
                                     <ul className='space-y-4 text-left'>
+                                        <li className='flex items-center pl-3'>
+                                          <h6 className='flex flex-col text-text'>
+                                        <span className='block text-text border border-blue-400 rounded-md text-sm text-start'> <i className="fas fa-arrow-up fa-1x"></i>{" "}
+                                        {isLoading ? "Loading..." :obcStats.System.uptime || "N/A"}</span>
+                                      </h6>
+                                        </li>
                                     <li className='flex items-center space-x-2 border-b border-cyan-300 pb-2 pl-3'>
                                       <h6 className='flex flex-col text-text'>
                                         IP
-                                        <span className='text-text'> {isLoading ? "Loading..." : deviceIp|| "N/A"}</span>
+                                        <span className='text-text'> {isLoading ? "Loading..." : deviceIp|| selectedObcIp ||"N/A" }</span>
                                       </h6>
                                     </li>
 
@@ -2233,7 +2249,7 @@ const handleDownloadObcBackupLogs = async () => {
               ) : (
                 <div>
                   <div
-                    className="max-h-[55vh] overflow-auto rounded-md"
+                    className="max-h-[60vh] overflow-auto rounded-md"
                     ref={activeTab === 'Logs' ? logsContainerRef : null}
                     onScroll={activeTab === 'Logs' ? handleLogsScroll : undefined}
                     style={{ background: '#0f172a' }}

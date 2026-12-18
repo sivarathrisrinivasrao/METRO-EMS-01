@@ -118,6 +118,30 @@ useEffect(() => {
             onSubmit={handleSubmit}
             className="bg-card backdrop-blur-md rounded-2xl shadow-2xl p-8 w-full max-w-[513px] min-w-[513px]"
           >
+            <div className="flex items-center justify-end gap-2 px-3 py-1.5">
+              <span
+                  className={`w-2 h-2 rounded-full ${
+                    checkTdmStatus?.status === "up"
+                      ? "bg-green-500"
+                      : "bg-red-500"
+                  }`}
+                ></span>
+              <span className="text-black font-semibold text-xs">
+                TDM Server
+              </span>
+
+              <span
+                className={`font-semibold text-xs px-3 py-1.5 rounded-full ${
+                  checkTdmStatus?.status === "up"
+                    ? "bg-green-100 text-green-700"
+                    : "text-red-600"
+                }`}
+              >
+                {checkTdmStatus?.status === "up" ? "Connected" : "Not Connected"}
+              </span>
+            </div>
+
+
             <div className="flex items-center justify-between mb-6">
               <h3 className="text-2xl font-bold text-text">Data Sync</h3>
 
@@ -134,26 +158,7 @@ useEffect(() => {
               
             </div>
             <div className="flex justify-between items-center w-full">
-             <div
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-full ${
-                  checkTdmStatus?.status === "up"
-                    ? "bg-green-100 text-green-700"
-                    : "bg-red-100 text-red-700"
-                }`}
-              >
-                <span
-                  className={`w-2 h-2 rounded-full ${
-                    checkTdmStatus?.status === "up"
-                      ? "bg-green-500"
-                      : "bg-red-500"
-                  }`}
-                ></span>
-
-                <span className="font-semibold text-xs">
-                  {checkTdmStatus?.status === "up"
-                    ? "TDM Server Connected"
-                    : "TDM Server Not Connected"}
-                </span>
+             <div>
               </div>
             <h3 className="text-text text-sm">Last Sync Time : {checkSyncResult?.time || ""}</h3>
               </div>

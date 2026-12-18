@@ -1031,14 +1031,14 @@ const EncoderSummary = () => {
          <div className="grid grid-cols-2 gap-x-8">
           <div className="flex flex-col items-start">
             <h2 className="text-md text-text">
-              <span className="font-normal pr-[27px]">IP Address </span>
+              <span className="font-normal pr-[32px]">IP Address </span>
             <span className="font-normal">:</span>
-              <span className="font-bold pl-[3px]">
+              <span className="font-bold pl-[8px]">
                 {selectedTranscoderIp || config?.ipAddress}
               </span>
             </h2>
             <h2 className="text-md text-text">
-              <span className="font-normal">Serial Number : </span>
+              <span className="font-normal">Serial Number <span className="font-normal pl-[5px] pr-[5px]">:</span> </span>
               <span className="font-bold">
                 {config?.config?.serialNumber || "N/A"}
               </span>
@@ -1048,14 +1048,14 @@ const EncoderSummary = () => {
 
           <div className="flex flex-col items-start pl-[130px]">
             <h2 className="text-md text-text">
-              <span className="font-normal">Firmware Version : </span>
+              <span className="font-normal">Firmware Version <span className="font-normal pl-[5px] pr-[5px]">:</span> </span>
               <span className="font-bold">
                 {config?.config?.productVersion || "N/A"}
               </span>
             </h2>
             <h2 className="text-md text-text">
               <span className="font-normal">Status  </span>
-              <span className="font-normal pl-[81px] pr-[4px]">:</span>
+              <span className="font-normal pl-[86px] pr-[9px]">:</span>
               <span className="font-bold text-green-500">{config?.config?.sysUpTime ? "Connected" : "Not Connected"}</span>
             </h2>
 
@@ -1081,7 +1081,7 @@ const EncoderSummary = () => {
           </div>
         )}
 
-        <div className="flex border-b border-blue-700 mb-4">
+        <div className="flex border-b border-blue-700 mb-4 mt-2">
           {tabs.map((tab) => (
             <button
               key={tab.name}

@@ -210,7 +210,7 @@ const DeviceSection = ({
                   <div className="text-text text-xs mt-1 text-center">
                     {device.radioMode}
                     <br />
-                    {device.deviceType}
+                    {device.deviceType?.charAt(0).toUpperCase() + device.deviceType?.slice(1)}
                   </div>
                 </>
               )}
@@ -1134,7 +1134,7 @@ const handleDownloadLogs = async (direction) => {
         <DeviceSection
           title="Transcoder"
           devices={getSBDevices(deviceData.transcoder)}
-          count={1}
+          count={2}
           icon={Tv}
           handleDeviceClick={handleDeviceClick}
           loadingDeviceId={loadingDeviceId}

@@ -536,7 +536,7 @@ const IoBoxControllerSummary =()=>{
           <div className="flex flex-col items-start">
             <h2 className="text-md text-text">
               <span className="font-normal pr-[27px]">IP Address </span>
-            <span className="font-normal">:</span>
+            <span className="font-normal pl-[5px] pr-[5px]">:</span>
               <span className="font-bold pl-[3px]">
                 {config?.ipAddress || "N/A"}
               </span>
@@ -581,7 +581,7 @@ const IoBoxControllerSummary =()=>{
             </div>
           </div>
         )}
-        <div className="flex border-b border-blue-700 mb-4">
+        <div className="flex border-b border-blue-700 mb-4 mt-2">
           {tabs.map(tab => (
             <button
               key={tab.name}

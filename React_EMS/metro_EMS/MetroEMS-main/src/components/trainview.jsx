@@ -701,7 +701,7 @@ function TrainView() {
                 </div>
                     <div className="mt-4 w-auto max-w-[800px] min-w-[700px] grid grid-cols-1 justify-items-start content-start gap-2 ml-[45px]">
                     <div className="flex items-center gap-2 w-auto max-w-[800px] min-w-[700px] mb-2">
-                  {discoveredDevices.TR? (
+                  {discoveredDevices.TR ? (
                         <>
                     <button
                       onClick={() => {
@@ -743,14 +743,14 @@ function TrainView() {
 
                     <div className="flex flex-col gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="w-3 h-3 rounded-full bg-green-500"></span>
-                      <span className="text-green-600 font-semibold text-sm">
+                      {/* <span className="w-3 h-3 rounded-full bg-green-500"></span> */}
+                      {/* <span className="text-green-600 font-semibold text-sm">
                         Connected
-                      </span>
+                      </span> */}
                     </div>
 
-                    <p className="text-text text-sm">
-                      Train Radio is Online
+                    <p className="text-text text-sm font-semibold">
+                     Configure Train Radio
                     </p>
                   </div>
                   </> 
@@ -758,7 +758,7 @@ function TrainView() {
                     <>
                           <button className="rounded-2xl shadow-xl flex flex-col items-center justify-center
                                                   transition w-[118px] h-[118px] mr-auto ml-0
-                                                  bg-buttonPrimary cursor-pointer from-cyan-400 to-blue-400 hover:scale-105">
+                                                  bg-gray-500 cursor-not-allowed">
                          <Radio size={36} className="text-black mb-2" />
                          <h3 className="text-black-400 text-sm font-semibold">
                             Train Radio
@@ -771,20 +771,20 @@ function TrainView() {
                       {/* </div> */}
                        <div className="flex flex-col gap-2">
                     <div className="flex items-end gap-2">
-                      <span className="w-3 h-3 rounded-full bg-green-500"></span>
+                      {/* <span className="w-3 h-3 rounded-full bg-green-500"></span>
                       <span className="text-green-600 font-semibold text-sm">
                         Not Connected
-                      </span>
+                      </span> */}
                     </div>
 
-                    <p className="text-text text-sm">
-                      Train Radio is Offline
+                    <p className="text-text text-sm font-semibold">
+                      Configure Train Radio
                     </p>
                   </div>
                       </>
                   )}
                   </div>
-                   <div className="flex items-center gap-2 w-auto max-w-[800px] min-w-[700px] pr-[35px] mb-2">
+                   <div className="flex items-center gap-2 w-auto max-w-[800px] min-w-[700px] pr-[42px] mb-2">
                   {discoveredDevices.OBC ? (
                     <>
                       {/* <div className="flex items-center gap-2 w-auto max-w-[800px] min-w-[700px] pr-[35px]"> */}
@@ -826,14 +826,14 @@ function TrainView() {
 
                      <div className="flex flex-col gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="w-3 h-3 rounded-full bg-green-500"></span>
+                      {/* <span className="w-3 h-3 rounded-full bg-green-500"></span>
                       <span className="text-green-600 font-semibold text-sm">
                         Connected
-                      </span>
+                      </span> */}
                     </div>
 
-                    <p className="text-text text-sm">
-                      OBC is Online
+                    <p className="text-text text-sm font-semibold">
+                      Configure OBC 
                     </p>
                   </div>
                   </> 
@@ -841,7 +841,7 @@ function TrainView() {
                     <>
                           <button className="rounded-2xl shadow-xl flex flex-col items-center justify-center
                                                   transition w-[118px] h-[118px] mr-auto ml-0
-                                                  bg-buttonPrimary cursor-pointer from-cyan-400 to-blue-400 hover:scale-105">
+                                                  bg-gray-500 cursor-not-allowed">
                          <Cpu size={36} className="text-text mb-3" />
                          <h3 className="text-black-400 text-sm font-semibold">
                             OBC
@@ -854,21 +854,21 @@ function TrainView() {
                       {/* </div> */}
                        <div className="flex flex-col gap-2">
                     <div className="flex items-end gap-2">
-                      <span className="w-3 h-3 rounded-full bg-green-500"></span>
+                      {/* <span className="w-3 h-3 rounded-full bg-green-500"></span>
                       <span className="text-green-600 font-semibold text-sm">
                         Not Connected
-                      </span>
+                      </span> */}
                     </div>
 
-                    <p className="text-text text-sm">
-                      OBC is Offline
+                    <p className="text-text text-sm font-semibold">
+                      Configure OBC 
                     </p>
                   </div>
                       </>
 
                   )}
                   </div>
-                   <div className="flex items-center gap-2 max-w-[800px] min-w-[700px] pr-[20px] mb-2">
+                   <div className="flex items-center gap-2 max-w-[800px] min-w-[700px] pr-[23px] mb-2">
                   {discoveredDevices["IO BOX"] ? (
                     <>
                     <button
@@ -915,14 +915,14 @@ function TrainView() {
 
                      <div className="flex flex-col gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="w-3 h-3 rounded-full bg-green-500"></span>
+                      {/* <span className="w-3 h-3 rounded-full bg-green-500"></span>
                       <span className="text-green-600 font-semibold text-sm">
                         Connected
-                      </span>
+                      </span> */}
                     </div>
 
-                    <p className="text-text text-sm">
-                      IO Box is Online
+                    <p className="text-text text-sm font-semibold">
+                       Configure IO Box
                     </p>
                   </div>
                   </>
@@ -930,7 +930,7 @@ function TrainView() {
                     <>
                           <button className="rounded-2xl shadow-xl flex flex-col items-center justify-center
                                                   transition w-[118px] h-[118px] mr-auto ml-0
-                                                  bg-buttonPrimary cursor-pointer from-cyan-400 to-blue-400 hover:scale-105">
+                                                  bg-gray-500 cursor-not-allowed">
                         <HardDrive size={36} className="text-text mb-3" />
                         <h3 className="text-black-400 text-sm font-semibold">
                             IO Box
@@ -943,14 +943,14 @@ function TrainView() {
                       {/* </div> */}
                        <div className="flex flex-col gap-2">
                     <div className="flex items-end gap-2">
-                      <span className="w-3 h-3 rounded-full bg-green-500"></span>
+                      {/* <span className="w-3 h-3 rounded-full bg-green-500"></span>
                       <span className="text-green-600 font-semibold text-sm">
                        Not Connected
-                      </span>
+                      </span> */}
                     </div>
 
-                    <p className="text-text text-sm">
-                       IO Box is Offline
+                    <p className="text-text text-sm font-semibold">
+                       Configure IO Box
                     </p>
                   </div>
                       </>

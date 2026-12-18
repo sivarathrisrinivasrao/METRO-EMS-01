@@ -427,7 +427,7 @@ const bytes = 620.372 / 600;
 
     <div className="rounded-xl">
 
-        <p className="text-text text-sm mt-2 text-center">
+        <p className="text-lg text-text font-semibold mb-2 text-center">
                   Quad Stream
                 </p>
       

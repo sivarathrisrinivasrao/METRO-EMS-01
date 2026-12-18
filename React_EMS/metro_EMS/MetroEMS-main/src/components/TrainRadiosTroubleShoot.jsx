@@ -120,7 +120,7 @@ const discoveredDevices = navState?.state?.discoveredDevices;
         return (
           <li key={index} className="flex justify-between items-center text-text">
             <label className="inline-flex items-center gap-2">
-              <span>Connected Station Name :</span>
+              <span>Connected Station Name <span className="pl-[5px] pr-[4px]">{" "} :{" "} </span></span>
               <div className="text-text">
               <span className="text-lg font-bold">
                 {linkDetails?.basename ?? ""} 
@@ -134,7 +134,7 @@ const discoveredDevices = navState?.state?.discoveredDevices;
         return (
           <li key={index} className="flex justify-between items-center text-text">
             <label className="inline-flex items-center gap-2">
-              <span>Associated MAC Address :</span>
+              <span>Associated MAC Address <span className="pl-[7px] pr-[4px]">{" "} :{" "} </span></span>
               <div className="text-text">
               <span className="text-lg font-bold">
                 {linkDetails?.associatedmacaddr ?? ""} 
@@ -205,7 +205,7 @@ const discoveredDevices = navState?.state?.discoveredDevices;
         return (
           <li key={index} className="flex justify-between items-center text-text">
             <label className="inline-flex items-center gap-2">
-              <span>Network Name :</span>
+              <span>Network Name <span className="pl-[55px] pr-[4px]">{" "} :{" "} </span></span>
                <span className="text-text">{linkDetails?.[key] ?? ""}</span>
               {/* <span className="text-lg font-bold">
                 {linkDetails?.[key] === null || linkDetails?.[key] === ""
@@ -221,7 +221,7 @@ const discoveredDevices = navState?.state?.discoveredDevices;
         return (
           <li key={index} className="flex justify-between items-center text-text">
             <label className="inline-flex items-center gap-2">
-              <span>Associated IP Address :</span>
+              <span>Associated IP Address <span className="pl-[5px] pr-[4px]">{" "} :{" "} </span></span>
                <span className="text-text">{linkDetails?.[key] ?? ""}</span>
               {/* <span className="text-lg font-bold">
                 {linkDetails?.[key] === null || linkDetails?.[key] === ""
@@ -305,47 +305,40 @@ const discoveredDevices = navState?.state?.discoveredDevices;
 <div className="grid grid-cols-[80px_100px_75px_100px] items-center gap-4 mb-6">
   <span className="font-semibold">Noise</span>
 
-  <span className="text-left">A1 : {linkDetails?.local_noise1}</span>
+  <span className="text-left">A1 <span className="pr-[4px]">{" "} :{" "} </span> {linkDetails?.local_noise1 ?? 0}</span>
 
-  <span className="text-left">A2 : {linkDetails?.local_noise2}</span>
+  <span className="text-left">A2 <span className="pr-[4px]">{" "} :{" "} </span> {linkDetails?.local_noise2 ?? 0}</span>
 </div>
 
-{/* Single */}
+{/* Signal */}
 <div className="grid grid-cols-[80px_100px_75px_100px] items-center gap-4">
-  <span className="font-semibold">Single</span>
+  <span className="font-semibold">Signal</span>
 
-  <span className="text-left">A1 : {linkDetails?.local_signal1}</span>
+  <span className="text-left">A1 <span className="pr-[4px]">{" "} :{" "} </span> {linkDetails?.local_signal1 ?? 0}</span>
 
-  <span className="text-left">A2 : {linkDetails?.local_signal2}</span>
+  <span className="text-left">A2 <span className="pr-[4px]">{" "} :{" "} </span> {linkDetails?.local_signal2 ?? 0}</span>
 </div>
 
 
         <div>
                           <div className="grid grid-cols-[80px_100px_57px_100px] items-center gap-4 mt-[17px]">
-                       <span className="font-semibold">SNR : </span>
+                       <span className="font-semibold">SNR  </span>
 
                         <div className="flex flex-col">
     <span>
-      A1 : {linkDetails?.local_snr1 ?? 0}
+      A1 <span className="pr-[4px]">{" "} :{" "} </span> {linkDetails?.local_snr1 ?? 0}
       {linkDetails?.local_snr1 != null ? " dB" : ""}
     </span>
   </div>
 
   <div className="flex flex-col">
     <span>
-      A2 : {linkDetails?.local_snr2 ?? 0}
+      A2 <span className="pr-[4px]">{" "} :{" "} </span> {linkDetails?.local_snr2 ?? 0}
       {linkDetails?.local_snr2 != null ? " dB" : ""}
     </span>
   </div>
 
                     <div className="flex flex-row items-center gap-2">
-                      <span className="text-text text-lg">
-                        {/* {linkDetails?.local_snr === null
-                          ? " --"
-                          : linkDetails?.local_snr + "dB"}{" "} */}
-                           {linkDetails?.local_snr ?? 0}
-                                {linkDetails?.local_snr != null ? "dB" : ""}
-                      </span>
                       <SignalStrength value={linkDetails?.local_snr || 0} />
                   </div>
                   </div>
@@ -360,46 +353,39 @@ const discoveredDevices = navState?.state?.discoveredDevices;
 <div className="grid grid-cols-[80px_100px_75px_100px] items-center gap-4 mb-6">
   <span className="font-semibold">Noise</span>
 
-  <span className="text-left">A1 : {linkDetails?.remote_noise1}</span>
+  <span className="text-left">A1 <span className="pr-[4px]">{" "} :{" "} </span> {linkDetails?.remote_noise1 ?? 0}</span>
 
-  <span className="text-left">A2 : {linkDetails?.remote_noise2}</span>
+  <span className="text-left">A2 <span className="pr-[4px]">{" "} :{" "} </span> {linkDetails?.remote_noise2 ?? 0}</span>
 </div>
 
-{/* Single */}
+{/* Signal */}
 <div className="grid grid-cols-[80px_100px_75px_100px] items-center gap-4">
-  <span className="font-semibold">Single</span>
+  <span className="font-semibold">Signal</span>
 
-  <span className="text-left">A1 : {linkDetails?.remote_signal1}</span>
+  <span className="text-left">A1 <span className="pr-[4px]">{" "} :{" "} </span> {linkDetails?.remote_signal1 ?? 0}</span>
 
-  <span className="text-left">A2 : {linkDetails?.remote_signal2}</span>
+  <span className="text-left">A2 <span className="pr-[4px]">{" "} :{" "} </span> {linkDetails?.remote_signal2 ?? 0}</span>
 </div>
 
                       
                               <div className="grid grid-cols-[80px_100px_57px_100px] items-center gap-4 mt-[17px]">
-                       <span className="font-semibold">SNR : </span>
+                       <span className="font-semibold">SNR  </span>
 
                         <div className="flex flex-col">
                         <span>
-                          A1 : {linkDetails?.remote_snr1 ?? 0}
+                          A1 <span className="pr-[4px]">{" "} :{" "} </span> {linkDetails?.remote_snr1 ?? 0}
                           {linkDetails?.remote_snr1 != null ? " dB" : ""}
                         </span>
                       </div>
 
                       <div className="flex flex-col">
                         <span>
-                          A2 : {linkDetails?.remote_snr2 ?? 0}
+                          A2 <span className="pr-[4px]">{" "} :{" "} </span> {linkDetails?.remote_snr2 ?? 0}
                           {linkDetails?.remote_snr2 != null ? " dB" : ""}
                         </span>
                        </div>
 
                     <div className="flex flex-row items-center gap-2">
-                      <span className="text-text text-lg">
-                        {/* {linkDetails?.local_snr === null
-                          ? " --"
-                          : linkDetails?.local_snr + "dB"}{" "} */}
-                           {linkDetails?.remote_snr ?? 0}
-                                {linkDetails?.remote_snr != null ? "dB" : ""}
-                      </span>
                       <SignalStrength value={linkDetails?.remote_snr || 0} />
                   </div>
                   </div>
