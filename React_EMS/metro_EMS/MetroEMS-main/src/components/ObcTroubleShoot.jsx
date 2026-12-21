@@ -196,7 +196,7 @@ const discoveredDevices = navState?.discoveredDevices;
                     )} */}
 
                     {item.value === "running" ? (
-                      <span className="text-green-400">✔ Running</span>
+                      <span className="text-green-400 pr-[30px]">✔ Running</span>
                     ) : item.value === "failed" ? (
                       <span className="text-red-400 pr-[46px]">✖ Failed</span>
                     ) : (

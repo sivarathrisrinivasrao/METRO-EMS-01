@@ -158,7 +158,9 @@ const [loadingBackup, setLoadingBackup] = useState(false);
  const [showSettings, setShowSettings] = useState(false);
  const [loadingLogRefresh, setLoadingLogRefresh] = useState(false);
 const [loadingLogBackupRefresh, setLoadingLogBackupRefresh] = useState(false);
-
+        const [dowloadStatusPopup,setDowloadStatusPopup] = useState(false);
+            const [downloadMessage, setDownloadMessage] = useState("");
+      
       useEffect(() => {
         if (location.state?.activeTab) {
           setActiveTab(location.state.activeTab);
@@ -525,6 +527,86 @@ const handleBackupLogs = async () => {
     
 
   const obcFetchedRef = useRef(new Set());
+
+  useEffect(()=>{
+     if ( activeTab === "Connectivity" ||
+    activeTab === "Logs" ||
+    activeTab === "Firmware") {
+    // if (!deviceIp) return;
+
+      const controller = new AbortController();
+    const signal = controller.signal;
+
+  
+    // if (obcFetchedRef.current.has(deviceIp)) return;
+    // obcFetchedRef.current.add(deviceIp);
+  
+    // let cancelled = false;
+
+    const fetchObcStats = async () => {
+      try {
+        setIsObcLoading(true);
+        setError(null);
+        const ip = deviceIp || selectedObcIp
+        if (!ip) return;
+
+        // const data = await obcService.getObcConfig(deviceIp);
+        const data = await obcService.getObcConfig(ip, { signal });
+        console.log("OBC RAW:", data);
+  
+        if (!data?.config) throw new Error("Empty config");
+  
+        const parsedConfig =
+          typeof data.config === "string"
+            ? JSON.parse(data.config)
+            : data.config;
+  
+        // if (!cancelled) {
+          setObcStats({
+            Network: {
+            carnumber: parsedConfig.carnumber ?? "N/A",
+            encoderip: parsedConfig.encoderip ?? "N/A",
+            ntpserverip: parsedConfig.ntpserverip ?? "N/A",
+            trainradioip: parsedConfig.trainradioip ?? "N/A",
+            ftpserverip: parsedConfig.ftpserverip ?? "N/A",
+            ftpusername: parsedConfig.ftpusername ?? "N/A",
+            ftppassword: parsedConfig.ftppassword ?? "N/A",
+            monitor: parsedConfig.monitor ?? "N/A",
+            obcnetgway:parsedConfig.obcnetgway ?? "N/A",
+            obcnetip: parsedConfig.obcnetip ?? "N/A",
+            obcnetmask: parsedConfig.obcnetmask ?? "N/A",
+            },
+            System: {
+              uptime: data.uptime ?? "N/A",
+            }
+          });
+        // }
+      } catch (err) {
+      if (err.name !== "AbortError") {
+        console.error("OBC FETCH FAILED:", err);
+        setError(err.message);
+      }
+    } finally {
+      setIsObcLoading(false);
+    }
+      // catch (err) {
+      //   console.error("OBC FETCH FAILED:", err);
+      //   if (!cancelled) setError(err.message);
+      // } finally {
+      //   if (!cancelled) setIsObcLoading(false);
+      // }
+    };
+  
+    fetchObcStats();
+     return () => {
+    controller.abort();   // 🔥 Cancels API when tab changes
+  };
+  
+    // return () => {
+    //   cancelled = true;
+    // };
+}}, [deviceIp,activeTab,selectedObcIp]);
+
 
 
    const getObcConfig = async (ip, options = {}) => {
@@ -1356,8 +1438,12 @@ const handleDownloadObcCurrentLogs = async () => {
   const ip = deviceIp || selectedObcIp
         if (!ip) return;
     setLoadingLogRefresh(true);
+    setDowloadStatusPopup(false);
   try {
     const rawLogs = await obcService.getCurrentObcDownloadLogs(ip);
+        if (!rawLogs) {
+      throw new Error("Failed to download logs.");
+    }
 
     const blob = new Blob([rawLogs], {
       type: "text/plain",
@@ -1374,11 +1460,17 @@ const handleDownloadObcCurrentLogs = async () => {
 
     document.body.removeChild(link);
     window.URL.revokeObjectURL(url);
+    setDownloadMessage("Logs downloaded successfully!");
+  
 
   } catch (error) {
     console.error("Error downloading transcoder logs:", error);
+     setDownloadMessage(
+      error.response?.data?.message || "Failed to download logs."
+    );
   } finally {
     setLoadingLogRefresh(false);
+     setDowloadStatusPopup(true);
   }
 };
 
@@ -1386,8 +1478,13 @@ const handleDownloadObcBackupLogs = async () => {
   const ip = deviceIp || selectedObcIp
         if (!ip) return;
     setLoadingLogBackupRefresh(true);
+         setDowloadStatusPopup(false);
+
   try {
     const rawLogs = await obcService.getBackupObcDownloadLogs(ip);
+     if (!rawLogs) {
+      throw new Error("Failed to download logs.");
+    }
 
     const blob = new Blob([rawLogs], {
       type: "text/plain",
@@ -1405,10 +1502,15 @@ const handleDownloadObcBackupLogs = async () => {
     document.body.removeChild(link);
     window.URL.revokeObjectURL(url);
 
+     setDownloadMessage("Transcoder logs downloaded successfully!");
   } catch (error) {
     console.error("Error downloading transcoder logs:", error);
+        setDownloadMessage(
+      error.response?.data?.message || "Failed to download Transcoder logs."
+    );
   } finally {
     setLoadingLogBackupRefresh(false);
+    setDowloadStatusPopup(true);
   }
 };
 
@@ -2176,11 +2278,18 @@ const handleDownloadObcBackupLogs = async () => {
                           Waiting for logs…
                         </div>
                       ) : (
-                        upgradeLogs.map((log, idx) => (
-                          <div key={idx} className="text-blue-100 text-sm px-3 py-2 border-b border-white/10">
-                            {log}
-                          </div>
-                        ))
+                      upgradeLogs.map((log, idx) => {
+                          const statusMatch = log.match(/'status':\s*'([^']+)'/);
+
+                          return (
+                            <div
+                              key={idx}
+                              className="text-blue-100 text-sm px-3 py-2 border-b border-white/10"
+                            >
+                              {statusMatch ? statusMatch[1] : log}
+                            </div>
+                          );
+                        })
                       )}
                       </div>
                       </div>
@@ -2306,6 +2415,31 @@ const handleDownloadObcBackupLogs = async () => {
         />
       )}
     </div>
+
+     {dowloadStatusPopup && (
+  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+    <div className="bg-card rounded-2xl shadow-2xl p-8 w-[350px] text-center">
+
+      <h2 className="text-xl font-bold text-text mb-3">
+        {downloadMessage.includes("successfully")
+          ? "Download Successful!"
+          : "Download Failed!"}
+      </h2>
+
+      <p className="text-text text-sm mb-6">
+        {downloadMessage}
+      </p>
+
+      <button
+        onClick={() => setDowloadStatusPopup(false)}
+        className="bg-buttonPrimary text-white px-8 py-2 rounded-lg"
+      >
+        OK
+      </button>
+
+    </div>
+  </div>
+)}
     </>
   );
 };

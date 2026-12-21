@@ -131,6 +131,8 @@ function StationView() {
   const [loadingDeviceId, setLoadingDeviceId] = useState(null);
   const [showSettings, setShowSettings] = useState(false);
   const [loadingLogRefresh, setLoadingLogRefresh] = useState(null);
+  const [dowloadStatusPopup,setDowloadStatusPopup] = useState(false);
+  const [downloadMessage, setDownloadMessage] = useState("");
   
 const DeviceSection = ({
   title,
@@ -789,6 +791,7 @@ const getSBDevices = (devices = []) =>
 
 const handleDownloadLogs = async (direction) => {
   setLoadingLogRefresh(direction);
+  setDowloadStatusPopup(false);
   try {
     const filterDevices = (devices = []) =>
       devices
@@ -809,6 +812,10 @@ const handleDownloadLogs = async (direction) => {
 
     // API call
     const response = await apiService.downloadStationDeviceLogs(payload);
+
+    if (!response || !response.blob) {
+      throw new Error("Failed to download logs");
+    }
 
     // Get actual Blob
     const blob = response.blob;
@@ -833,11 +840,16 @@ const handleDownloadLogs = async (direction) => {
     document.body.removeChild(link);
 
     window.URL.revokeObjectURL(url);
+    setDownloadMessage("Logs downloaded successfully!");
 
   } catch (error) {
     console.error("Error downloading logs:", error);
+     setDownloadMessage(
+      error.response?.data?.message || "Failed to download logs."
+    );
   } finally {
     setLoadingLogRefresh(null);
+    setDowloadStatusPopup(true);
   }
 };
 
@@ -862,6 +874,40 @@ const handleDownloadLogs = async (direction) => {
     />
   </button>
       </div>
+
+      {/* Download Success Popup */}
+{dowloadStatusPopup && (
+  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+
+    <div className="bg-card rounded-2xl shadow-2xl p-8 w-[350px] text-center">
+
+      {/* <div className="flex justify-center mb-4">
+        <div className="w-16 h-16 rounded-full bg-green-500/20 flex items-center justify-center">
+          <span className="text-green-500 text-4xl">✓</span>
+        </div>
+      </div> */}
+
+      <h2 className="text-xl font-bold text-text mb-2">
+      {downloadMessage.toLowerCase().includes("success")
+    ? "Download Successful!"
+    : "Download Failed!"}
+      </h2>
+
+      <p className="text-text text-sm mb-6">
+        {downloadMessage}
+      </p>
+
+      <button
+        onClick={() => setDowloadStatusPopup(false)}
+        className="bg-buttonPrimary hover:bg-blue-700 text-white px-8 py-2 rounded-lg"
+      >
+        OK
+      </button>
+
+    </div>
+  </div>
+)}
+
 
       <div className="min-h-screen flex items-center justify-center bg-primary">
         <div className="w-full max-w-5xl mx-auto flex">

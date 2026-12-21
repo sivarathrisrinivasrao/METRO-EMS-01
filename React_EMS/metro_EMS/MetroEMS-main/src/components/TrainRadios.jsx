@@ -146,6 +146,8 @@ const TrainRadiosSummary = () => {
   const [loadingRefresh, setLoadingRefresh] = useState(false);
    const [showSettings, setShowSettings] = useState(false);
     const [loadingLogRefresh, setLoadingLogRefresh] = useState(false);
+  const [dowloadStatusPopup,setDowloadStatusPopup] = useState(false);
+      const [downloadMessage, setDownloadMessage] = useState("");
 
   // const sessionId = location.state?.sessionId || new URLSearchParams(location.search).get('session');
 
@@ -1148,8 +1150,12 @@ const TrainRadiosSummary = () => {
   const handleDownloadTrainLogs = async () => {
     if (!targetSessionId) return;
       setLoadingLogRefresh(true);
+       setDowloadStatusPopup(false);
     try {
       const rawLogs = await trainradiosService.getTrainLogsDownload(targetSessionId);
+         if (!rawLogs) {
+      throw new Error("Failed to download logs.");
+    }
   
       const blob = new Blob([rawLogs], {
         type: "text/plain",
@@ -1166,11 +1172,16 @@ const TrainRadiosSummary = () => {
   
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
+       setDownloadMessage("Logs downloaded successfully!");
   
     } catch (error) {
       console.error("Error downloading transcoder logs:", error);
+       setDownloadMessage(
+      error.response?.data?.message || "Failed to download logs."
+    );
     } finally {
       setLoadingLogRefresh(false);
+      setDowloadStatusPopup(true);
     }
   };
 
@@ -1240,7 +1251,7 @@ const TrainRadiosSummary = () => {
             <h2 className="text-md text-text">
               <span className="font-normal">Firmware Version <span className="font-normal pl-[5px] pr-[5px]">:</span> </span>
               <span className="font-bold">
-                {config?.config?.firmwareVersion || "N/A"}
+                {config?.config?.firmwareVersion || config?.config?.productVersion || "N/A"}
               </span>
             </h2>
             <h2 className="text-md text-text">
@@ -2307,6 +2318,31 @@ const TrainRadiosSummary = () => {
         />
       )}
     </div>
+
+     {dowloadStatusPopup && (
+  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+    <div className="bg-card rounded-2xl shadow-2xl p-8 w-[350px] text-center">
+
+      <h2 className="text-xl font-bold text-text mb-3">
+        {downloadMessage.includes("successfully")
+          ? "Download Successful!"
+          : "Download Failed!"}
+      </h2>
+
+      <p className="text-text text-sm mb-6">
+        {downloadMessage}
+      </p>
+
+      <button
+        onClick={() => setDowloadStatusPopup(false)}
+        className="bg-buttonPrimary text-white px-8 py-2 rounded-lg"
+      >
+        OK
+      </button>
+
+    </div>
+  </div>
+)}
     </>
   );
 };

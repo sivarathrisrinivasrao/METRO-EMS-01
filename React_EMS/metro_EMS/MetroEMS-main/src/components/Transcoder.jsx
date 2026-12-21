@@ -162,7 +162,9 @@ const deviceData = location.state?.deviceData;
   const [loadingRefresh, setLoadingRefresh] = useState(false);
     const [showSettings, setShowSettings] = useState(false);
     const [loadingLogRefresh, setLoadingLogRefresh] = useState(false);
-   
+    const [dowloadStatusPopup,setDowloadStatusPopup] = useState(false);
+    const [downloadMessage, setDownloadMessage] = useState("");
+
   
  
   useEffect(() => {
@@ -835,7 +837,7 @@ const deviceData = location.state?.deviceData;
       onEvent: (evt) => {
         const { event, data } = evt;
 
-        let logLine = typeof data === "string" ? `${event}: ${data}` : `${event}: ${JSON.stringify(data)}`;
+        let logLine = typeof data === "string" ? `${data}` : `${JSON.stringify(data)}`;
         setUpgradeLogs(prev => [logLine]);
 
         if (event === "reboot_complete") {
@@ -1102,8 +1104,13 @@ const handleQuadChange = (name, value) => {
 const handleDownloadTranscoderLogs = async () => {
   if (!deviceIp) return;
     setLoadingLogRefresh(true);
+     setDowloadStatusPopup(false);
   try {
     const rawLogs = await transcoderService.getTranscoderLogsDownload(deviceIp);
+     if (!rawLogs) {
+      throw new Error("Failed to download Transcoder logs.");
+    }
+
 
     const blob = new Blob([rawLogs], {
       type: "text/plain",
@@ -1120,11 +1127,16 @@ const handleDownloadTranscoderLogs = async () => {
 
     document.body.removeChild(link);
     window.URL.revokeObjectURL(url);
+    setDownloadMessage("Transcoder logs downloaded successfully!");
 
   } catch (error) {
     console.error("Error downloading transcoder logs:", error);
+      setDownloadMessage(
+      error.response?.data?.message || "Failed to download Transcoder logs."
+    );
   } finally {
     setLoadingLogRefresh(false);
+    setDowloadStatusPopup(true);
   }
 };
 
@@ -1784,12 +1796,19 @@ const handleDownloadTranscoderLogs = async () => {
                           Waiting for logs…
                         </div>
                       ) : (
-                        upgradeLogs.map((log, idx) => (
-                          <div key={idx} className="text-blue-100 text-sm px-3 py-2 border-b border-white/10">
-                            {log}
-                          </div>
-                        ))
-                      )}
+                      upgradeLogs.map((log, idx) => {
+                          const statusMatch = log.match(/"status"\s*:\s*"([^"]+)"/);
+
+                          return (
+                            <div
+                              key={idx}
+                              className="text-blue-100 text-sm px-3 py-2 border-b border-white/10"
+                            >
+                              {statusMatch ? statusMatch[1] : log}
+                            </div>
+                          );
+                        })
+                       )}
                       </div>
                       </div>
                 </div>
@@ -1865,6 +1884,32 @@ const handleDownloadTranscoderLogs = async () => {
         />
       )}
     </div>
+   {dowloadStatusPopup && (
+  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+    <div className="bg-card rounded-2xl shadow-2xl p-8 w-[350px] text-center">
+
+      <h2 className="text-xl font-bold text-text mb-3">
+        {downloadMessage.includes("successfully")
+          ? "Download Successful!"
+          : "Download Failed!"}
+      </h2>
+
+      <p className="text-text text-sm mb-6">
+        {downloadMessage}
+      </p>
+
+      <button
+        onClick={() => setDowloadStatusPopup(false)}
+        className="bg-buttonPrimary text-white px-8 py-2 rounded-lg"
+      >
+        OK
+      </button>
+
+    </div>
+  </div>
+)}
+
+
     </>
     
   );

@@ -194,6 +194,8 @@ const StationRadiosSummary = () => {
   const [loadingRefresh, setLoadingRefresh] = useState(false);
     const [showSettings, setShowSettings] = useState(false);
     const [loadingLogRefresh, setLoadingLogRefresh] = useState(false);
+    const [dowloadStatusPopup,setDowloadStatusPopup] = useState(false);
+        const [downloadMessage, setDownloadMessage] = useState("");
 
   const systemName = config?.systemName || deviceInfo?.systemName || "Unknown";
 
@@ -1074,8 +1076,12 @@ const StationRadiosSummary = () => {
   const handleDownloadStationLogs = async () => {
     if (!targetSessionId) return;
      setLoadingLogRefresh(true);
+     setDowloadStatusPopup(false);
     try {
       const rawLogs = await apiService.getStationLogsDownload(targetSessionId);
+      if (!rawLogs) {
+      throw new Error("Failed to download logs.");
+    }
   
       const blob = new Blob([rawLogs], {
         type: "text/plain",
@@ -1092,11 +1098,16 @@ const StationRadiosSummary = () => {
   
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
+      setDownloadMessage("Logs downloaded successfully!");
   
     } catch (error) {
       console.error("Error downloading station logs:", error);
+       setDownloadMessage(
+      error.response?.data?.message || "Failed to download logs."
+    );
     } finally {
        setLoadingLogRefresh(false);
+       setDowloadStatusPopup(true);
     }
   };
 
@@ -1277,7 +1288,7 @@ const StationRadiosSummary = () => {
                         )
                       }
                     >
-                      <option value="">Select Frequency Domain</option>
+                      <option value="">Canada 5.2 GHz</option>
 
                       {countryOptions.map((opt) => (
                         <option key={opt} value={opt}>
@@ -2308,6 +2319,30 @@ const StationRadiosSummary = () => {
         />
       )}
     </div>
+    {dowloadStatusPopup && (
+  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+    <div className="bg-card rounded-2xl shadow-2xl p-8 w-[350px] text-center">
+
+      <h2 className="text-xl font-bold text-text mb-3">
+        {downloadMessage.includes("successfully")
+          ? "Download Successful!"
+          : "Download Failed!"}
+      </h2>
+
+      <p className="text-text text-sm mb-6">
+        {downloadMessage}
+      </p>
+
+      <button
+        onClick={() => setDowloadStatusPopup(false)}
+        className="bg-buttonPrimary text-white px-8 py-2 rounded-lg"
+      >
+        OK
+      </button>
+
+    </div>
+  </div>
+)}
     </>
   );
 };

@@ -162,6 +162,9 @@ const EncoderSummary = () => {
     temperature: 40,
   });
    const [showSettings, setShowSettings] = useState(false);
+     const [dowloadStatusPopup,setDowloadStatusPopup] = useState(false);
+         const [downloadMessage, setDownloadMessage] = useState("");
+   
      
   const targetSessionId = navState?.deviceInfo?.sessionId || id;
   // const sessionId = location.state?.sessionId || new URLSearchParams(location.search).get('session');
@@ -770,7 +773,7 @@ const EncoderSummary = () => {
         {
           // sessionId,
           ip: deviceInfo.ip,
-          // fileName: row.filename,
+          fileName: row.filename,
         },
 
         (statusMessage) => {
@@ -949,8 +952,12 @@ const EncoderSummary = () => {
   const handleDownloadEncoderLogs = async () => {
     if (!targetIp) return;
       setLoadingLogRefresh(true);
+      setDowloadStatusPopup(false);
     try {
       const rawLogs = await encoderService.getEncoderLogsDownload(targetIp);
+       if (!rawLogs) {
+      throw new Error("Failed to download logs.");
+    }
   
       const blob = new Blob([rawLogs], {
         type: "text/plain",
@@ -967,11 +974,16 @@ const EncoderSummary = () => {
   
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
+       setDownloadMessage("Logs downloaded successfully!");
   
     } catch (error) {
       console.error("Error downloading transcoder logs:", error);
+       setDownloadMessage(
+      error.response?.data?.message || "Failed to download logs."
+    );
     } finally {
       setLoadingLogRefresh(false);
+      setDowloadStatusPopup(true);
     }
   };
 
@@ -1714,6 +1726,31 @@ const EncoderSummary = () => {
         />
       )}
     </div>
+
+      {dowloadStatusPopup && (
+  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+    <div className="bg-card rounded-2xl shadow-2xl p-8 w-[350px] text-center">
+
+      <h2 className="text-xl font-bold text-text mb-3">
+        {downloadMessage.includes("successfully")
+          ? "Download Successful!"
+          : "Download Failed!"}
+      </h2>
+
+      <p className="text-text text-sm mb-6">
+        {downloadMessage}
+      </p>
+
+      <button
+        onClick={() => setDowloadStatusPopup(false)}
+        className="bg-buttonPrimary text-white px-8 py-2 rounded-lg"
+      >
+        OK
+      </button>
+
+    </div>
+  </div>
+)}
     </>
   );
 };

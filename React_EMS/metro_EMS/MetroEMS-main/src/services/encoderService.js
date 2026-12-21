@@ -238,7 +238,7 @@ class EncoderService {
     }
 
      async firmwareUpgrade(
-        { ip},
+        { ip,fileName},
         onStatus
       ) {
         const url = `${API_BASE_URL}/encoder/${ip}/firmware-update`;
@@ -249,7 +249,7 @@ class EncoderService {
             ...(this.token && { Authorization: `Bearer ${this.token}` }),
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ ip}),
+          body: JSON.stringify({ ip,fileName}),
         });
       
         if (!res.ok) {
