@@ -1204,7 +1204,7 @@ const TrainRadiosSummary = () => {
               </div>
 
     <div className="min-h-screen flex items-center justify-center bg-primary">
-      <div className="w-full max-w-[896px] max-h-[830px] min-w-[896px] min-h-[830px] mx-auto bg-card backdrop-blur-md rounded-2xl shadow-2xl p-5">
+      <div className="w-full max-w-[896px] max-h-[856px] min-w-[896px] min-h-[856px] mx-auto bg-card backdrop-blur-md rounded-2xl shadow-2xl p-5">
         <button
           onClick={() =>
             navigate("/trainview", {
