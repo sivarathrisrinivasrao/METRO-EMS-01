@@ -10,6 +10,7 @@ const LoginPage = ({ onLoginSuccess }) => {
   const [loading, setLoading] = useState(false);
   const [loginImg,setLoginImg] = useState(null);
   const navigate = useNavigate();
+  const [checkTdmStatus,setCheckTdmStatus] = useState([]);
 
 
 // const args = window.electronAPI.getArgs();
@@ -33,6 +34,19 @@ useEffect(() => {
     console.log("Port received:", port);
   }
 }, []);
+
+
+useEffect(() => {
+    const fetchTDMServerStatus = async () => {
+      try {
+        const result = await apiService.getCheckTdmSeverStatus();
+        setCheckTdmStatus(result);
+      } catch (err) {
+        console.error("Check sync failed:", err);
+      }
+    };
+    fetchTDMServerStatus();
+  }, []);
 
   const port = localStorage.getItem('APP_PORT') ?? '8002';
 
@@ -68,6 +82,7 @@ useEffect(() => {
       }
 
       const data = await response.json();
+      localStorage.setItem("userData", JSON.stringify(data))
 
       if (data.token) {
         localStorage.setItem("authToken", data.token);

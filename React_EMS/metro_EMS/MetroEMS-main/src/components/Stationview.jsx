@@ -133,6 +133,7 @@ function StationView() {
   const [loadingLogRefresh, setLoadingLogRefresh] = useState(null);
   const [dowloadStatusPopup,setDowloadStatusPopup] = useState(false);
   const [downloadMessage, setDownloadMessage] = useState("");
+  const userData = JSON.parse(localStorage.getItem("userData"));
   
 const DeviceSection = ({
   title,
@@ -852,13 +853,33 @@ const handleDownloadLogs = async (direction) => {
     setDowloadStatusPopup(true);
   }
 };
-
+const handleLogout = () => {
+    localStorage.removeItem("authToken");
+    navigate("/login", { replace: true });
+  };
 
   
 
   return (
     <>
+       <div className="fixed top-0 right-0 p-4 z-10 flex items-center gap-2">
 
+        <span className="text-text font-bold text-md capitalize">
+          {userData?.role || "User"}
+        </span>
+         <div className="w-9 h-9 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold uppercase">
+          {userData?.role?.charAt(0) || "U"}
+        </div>
+
+        <button
+          className="text-text hover:text-red-500 transition ml-2"
+          onClick={handleLogout}
+          title="Logout"
+        >
+          <i className="fa fa-sign-out fa-2x accentColor"></i>
+        </button>
+
+      </div>
      <div className="flex justify-end p-4 fixed top-20 right-0 mr-4 mt-4 z-10">
         <button
     onClick={() => setShowSettings(true)}
