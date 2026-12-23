@@ -27,6 +27,7 @@ import {
   Tooltip,
   Legend,
 } from "recharts";
+import { Paperclip } from "lucide-react";
 
 import trainradiosService from "../services/trainradiosService";
 import SignalIconn from "./signalIcon";
@@ -76,23 +77,7 @@ const channelOptions = ["Auto", "1", "6", "11"];
 const radioModeOptions = ["Outdoor Base", "Outdoor Subscriber"];
 const countryOptions = ["5 GHz"];
 
-const initialLogs = [
-  {
-    time: "",
-    type: "",
-    message: "",
-  },
-  {
-    time: "",
-    type: "",
-    message: "",
-  },
-  {
-    time: "",
-    type: "",
-    message: "",
-  },
-];
+const initialLogs = [];
 
 const EncoderSummary = () => {
   const { id } = useParams();
@@ -150,6 +135,7 @@ const EncoderSummary = () => {
   const [upgradingRowIndex, setUpgradingRowIndex] = useState(null);
   const [loadingRefresh, setLoadingRefresh] = useState(false);
   const [loadingLogRefresh, setLoadingLogRefresh] = useState(false);
+  const [isUpgrading, setIsUpgrading] = useState(false);
 
   const [upgradePercent, setUpgradePercent] = useState(null);
   const [upgradeStatus, setUpgradeStatus] = useState("");
@@ -161,9 +147,12 @@ const EncoderSummary = () => {
     cpu: 30,
     temperature: 40,
   });
-   const [showSettings, setShowSettings] = useState(false);
-     const [dowloadStatusPopup,setDowloadStatusPopup] = useState(false);
-         const [downloadMessage, setDownloadMessage] = useState("");
+  const [showSettings, setShowSettings] = useState(false);
+  const [dowloadStatusPopup,setDowloadStatusPopup] = useState(false);
+  const [downloadMessage, setDownloadMessage] = useState("");
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [uploadStatusPopup, setUploadStatusPopup] = useState(false);
+  const [uploadMessage, setUploadMessage] = useState("");
    
      
   const targetSessionId = navState?.deviceInfo?.sessionId || id;
@@ -517,27 +506,28 @@ const EncoderSummary = () => {
       if (isBackendConnected && sessionId) {
         try {
           const newLogs = await encoderService.getDeviceLogsEnhanced(sessionId);
-          if (!cancelled && Array.isArray(newLogs)) {
-            // Normalize possible shapes
-            const normalized = newLogs.map((l) => ({
-              time: l.time || l.timestamp || new Date().toISOString(),
-              type: l.type || l.level || "INFO",
-              message: l.message || l.msg || "",
-            }));
-            // Merge by time+message (simple de-dup)
-            setLogs((prev) => {
-              const seen = new Set(prev.map((p) => `${p.time}|${p.message}`));
-              const merged = [...prev];
-              for (const n of normalized) {
-                const key = `${n.time}|${n.message}`;
-                if (!seen.has(key)) merged.push(n);
-              }
-              // Keep last 500 logs
-              return merged.length > 500
-                ? merged.slice(merged.length - 500)
-                : merged;
-            });
-          }
+          // if (!cancelled && Array.isArray(newLogs)) {
+          //   // Normalize possible shapes
+          //   const normalized = newLogs.map((l) => ({
+          //     time: l.time || l.timestamp || new Date().toISOString(),
+          //     type: l.type || l.level || "INFO",
+          //     message: l.message || l.msg || "",
+          //   }));
+          //   // Merge by time+message (simple de-dup)
+          //   setLogs((prev) => {
+          //     const seen = new Set(prev.map((p) => `${p.time}|${p.message}`));
+          //     const merged = [...prev];
+          //     for (const n of normalized) {
+          //       const key = `${n.time}|${n.message}`;
+          //       if (!seen.has(key)) merged.push(n);
+          //     }
+          //     // Keep last 500 logs
+          //     return merged.length > 500
+          //       ? merged.slice(merged.length - 500)
+          //       : merged;
+          //   });
+          // }
+          setLogs(newLogs)
         } catch (e) {
           // ignore transient errors
         }
@@ -747,79 +737,264 @@ const EncoderSummary = () => {
     "idle...": 100,
   };
 
-  const handleFirmwareUpgrade = async (row, index) => {
-    try {
-      setUpgradingRowIndex(index);
+  useEffect(() => {
+  if (activeTab !== 'Firmware') {
+    setSelectedRows([]);
+    setUpgradeLogs([]);
+  }
+}, [activeTab]);
 
-      setDeviceTableData((prev) =>
-        prev.map((r, i) => (i === index ? { ...r, status: "upgrading" } : r)),
-      );
 
-      const filePathResp = await encoderService.getFirmwareFilePath(
-        row.filename,
-      );
-      if (!filePathResp?.filePath) {
-        throw new Error("Firmware file path not found");
+const handleFirmwareUpgrade = async (row, index) => {
+  const encoderIp = selectedTranscoderIp || config.ipAddress;
+
+  if (!row || !row.filename) {
+    return alert("Firmware row missing!");
+  }
+
+  if (!encoderIp) {
+    return alert("Please select Encoder IP first!");
+  }
+
+  try {
+    setIsUpgrading(true);
+    setUpgradingRowIndex(index);
+    setUpgradePercent(50);
+    setUpgradeLogs(["Firmware upgrade in progress..."]);
+
+    setDeviceTableData(prev =>
+      prev.map((r, i) =>
+        i === index
+          ? { ...r, status: "upgrading" }
+          : r
+      )
+    );
+
+    // STEP 1: Get firmware file path
+    const filePathResp = await encoderService.getFirmwareFilePath(
+      row.filename
+    );
+
+    const filePath = filePathResp?.filePath || filePathResp;
+
+    if (!filePath) {
+      throw new Error("Firmware file path not found");
+    }
+
+    // STEP 2: Copy firmware to Encoder
+    await encoderService.copyFirmwareToDevice({
+      source_path: filePath,
+      host: encoderIp,
+      deviceType: "encoder",
+    });
+
+    setUpgradeLogs(prev => ["File copied to device"]);
+
+    // STEP 3: Start firmware upgrade
+    const streams = await encoderService.firmwareUpgrade({
+      ip: encoderIp,
+      fileName: row.filename,
+    });
+
+    const stream = streams?.data || streams;
+
+    if (!stream || typeof stream.getReader !== "function") {
+      throw new Error("Invalid firmware upgrade stream received");
+    }
+
+    // STEP 4: Read SSE stream
+    const reader = stream.getReader();
+    const decoder = new TextDecoder("utf-8");
+
+    let buffer = "";
+    let currentEvent = "";
+
+    let upgradeSucceeded = false;
+    let upgradeFailed = false;
+
+    // STEP 5: Process SSE lines
+    const processSSELine = (rawLine) => {
+      const line = rawLine.trim();
+
+      if (!line || line.startsWith(":")) return;
+
+      // Read event name
+      if (line.startsWith("event:")) {
+        currentEvent = line.slice(6).trim().toLowerCase();
+
+        console.log("Encoder Firmware Event:", currentEvent);
+
+        // Progress update
+        if (currentEvent === "Initiated") {
+          setUpgradePercent(10);
+        }
+
+        if (currentEvent === "Uploaded") {
+          setUpgradePercent(50);
+        }
+
+        if (currentEvent === "reboot_complete") {
+          setUpgradePercent(90);
+        }
+
+        return;
       }
 
-      // await trainradiosService.fileCopy(filePathResp.filePath);
+      // Read event data
+      if (line.startsWith("data:")) {
+        const dataStr = line.slice(5).trim();
 
-      setUpgradeLogs([]);
-      setUpgradePercent(0);
-      setUpgradeStatus("Starting firmware upgrade...");
-      lastUpgradeStatusRef.current = null;
+        let statusText = dataStr;
 
-      await encoderService.firmwareUpgrade(
-        {
-          // sessionId,
-          ip: deviceInfo.ip,
-          fileName: row.filename,
-        },
+        // Handle JSON and Python-style API responses
+        try {
+          const parsed = JSON.parse(dataStr);
 
-        (statusMessage) => {
-          if (!statusMessage) return;
+          statusText =
+            parsed?.raw?.status ||
+            parsed?.status ||
+            parsed?.message ||
+            dataStr;
 
-          const normalized = statusMessage.trim().toLowerCase();
+        } catch {
+          // Extract message from Python-style response
+          const messageMatch = dataStr.match(
+            /['"]message['"]\s*:\s*['"]([^'"]+)['"]/
+          );
 
-          setUpgradeLogs([`status: ${statusMessage}`]);
-
-          if (lastUpgradeStatusRef.current === normalized) {
-            return;
+          if (messageMatch) {
+            statusText = messageMatch[1];
           }
+        }
 
-          lastUpgradeStatusRef.current = normalized;
-          setUpgradeStatus(statusMessage);
+        console.log("Encoder Firmware Response:", statusText);
 
-          if (STATUS_PROGRESS_MAP.hasOwnProperty(normalized)) {
-            setUpgradePercent(STATUS_PROGRESS_MAP[normalized]);
-          }
-        },
-      );
+        // Update logs without removing previous logs
+        if (statusText) {
+          setUpgradeLogs(prev => [statusText]);
+        }
 
-      await fetchFirmwareList();
-      // await trainradiosService.getCurrentFirmware(sessionId);
+        const normalized = String(statusText).toLowerCase();
 
-      setDeviceTableData((prev) =>
-        prev.map((r, i) => (i === index ? { ...r, status: "current" } : r)),
-      );
+        // SUCCESS DETECTION
+        if (
+          currentEvent === "reboot_complete" ||
+          currentEvent === "Completed" ||
+          normalized.includes("upgrade_completed") ||
+          normalized.includes("upgrade completed") ||
+          normalized.includes("upgrade success") ||
+          normalized.includes("firmware upgraded successfully") ||
+          normalized.includes("device reboot completed successfully")
+        ) {
+          upgradeSucceeded = true;
+          upgradeFailed = false;
+        }
 
-      setSelectedRows((prev) =>
-        prev.filter((r) => r.filename !== row.filename),
-      );
+        // FAILURE DETECTION
+        if (
+          currentEvent === "error" ||
+          currentEvent === "failed" ||
+          currentEvent === "upgrade_failed" ||
+          normalized.includes("upgrade failed") ||
+          normalized.includes("firmware upgrade failed") ||
+          normalized.includes("upgrade_error")
+        ) {
+          upgradeFailed = true;
+          upgradeSucceeded = false;
+        }
+      }
+    };
 
-      alert("Firmware upgraded successfully");
-    } catch (error) {
-      console.error("Firmware upgrade failed:", error);
+    // STEP 6: Read stream continuously
+    while (true) {
+      const { value, done } = await reader.read();
 
-      setDeviceTableData((prev) =>
-        prev.map((r, i) => (i === index ? { ...r, status: "upgrade" } : r)),
-      );
+      if (done) break;
 
-      alert(error.message || "Firmware upgrade failed");
-    } finally {
-      setUpgradingRowIndex(null);
+      buffer += decoder.decode(value, { stream: true });
+
+      const lines = buffer.split(/\r?\n/);
+
+      buffer = lines.pop() || "";
+
+      for (const rawLine of lines) {
+        processSSELine(rawLine);
+      }
     }
-  };
+
+    // STEP 7: Process remaining stream data
+    buffer += decoder.decode();
+
+    if (buffer.trim()) {
+      const remainingLines = buffer.split(/\r?\n/);
+
+      for (const rawLine of remainingLines) {
+        processSSELine(rawLine);
+      }
+    }
+
+    reader.releaseLock();
+
+    // STEP 8: Final result
+    if (upgradeSucceeded && !upgradeFailed) {
+
+      setUpgradePercent(100);
+
+      setUpgradeLogs(prev => ["Firmware upgraded successfully"]);
+
+        setSelectedRows(prev =>
+          prev.filter(r => r.filename !== row.filename)
+        );
+
+        await fetchFirmwareList();
+
+      setDeviceTableData(prev =>
+        prev.map((r, i) =>
+          i === index
+            ? { ...r, status: "current" }
+            : r
+        )
+      );
+
+      alert("Encoder firmware upgraded successfully!");
+
+    } else {
+
+      setDeviceTableData(prev =>
+        prev.map((r, i) =>
+          i === index
+            ? { ...r, status: "failed" }
+            : r
+        )
+      );
+
+      alert("Encoder firmware upgrade failed");
+    }
+
+  } catch (err) {
+    console.error("Encoder firmware upgrade failed:", err);
+
+    setUpgradeLogs(prev => [ `Error: ${err.message}`]);
+
+    setDeviceTableData(prev =>
+      prev.map((r, i) =>
+        i === index
+          ? { ...r, status: "failed" }
+          : r
+      )
+    );
+
+    setUpgradePercent(50);
+
+    alert(err.message || "Encoder firmware upgrade failed");
+
+  } finally {
+     setIsUpgrading(false);
+    setUpgradingRowIndex(null);
+  }
+};
+
+ 
 
   const [showTroubleshoot, setShowTroubleshoot] = useState(false);
   const [troubleStep, setTroubleStep] = useState(1);
@@ -919,26 +1094,59 @@ const EncoderSummary = () => {
     }
   };
 
-  const handleConfigDownload = async () => {
-    const ip = selectedTranscoderIp || config.ipAddress;
-    try {
-      const response = await encoderService.getConfigDownload(ip);
-      // setIoboxDiscoveryStatus(response);
-    } catch (err) {
-      console.log(err.message || "Train discovery failed");
-    } finally {
-    }
-  };
+ const handleConfigDownload = async () => {
+  const ip = selectedTranscoderIp || config.ipAddress;
+
+  try {
+    const response = await encoderService.getConfigDownload(ip);
+
+    const blob = new Blob([response.data], {
+      type: "application/octet-stream",
+    });
+
+    const url = window.URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `config-${ip}.bin`;
+
+    document.body.appendChild(link);
+    link.click();
+
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(url);
+
+    setDownloadMessage("Configuration downloaded successfully!");
+    setDowloadStatusPopup(true);
+
+  } catch (err) {
+    console.error(err.message || "Config download failed");
+    setDownloadMessage("Configuration download failed!");
+    setDowloadStatusPopup(true);
+  }
+};
+
 
   const handleConfigUpload = async () => {
-    //         const ip = selectedTranscoderIp || config.ipAddress;
-    // try {
-    //     const response = await encoderService.configUpload(ip);
-    //     // setIoboxDiscoveryStatus(response);
-    //   } catch (err) {
-    //     console.log(err.message || "Train discovery failed")
-    //   } finally {
-    //   }
+     if (!selectedFile) {
+        alert("Please select a configuration file");
+        return;
+    }
+
+    const ip = selectedTranscoderIp || config.ipAddress;
+
+    try {
+        const response = await encoderService.configUpload(ip, selectedFile);
+
+     setUploadMessage("Configuration uploaded successfully!");
+    setUploadStatusPopup(true);
+      setSelectedFile(null);
+
+    } catch (err) {
+        console.error("Configuration upload failed:", err);
+        setUploadMessage("Configuration upload failed!");
+        setUploadStatusPopup(true);
+    }
   };
 
   const formatUptime = (seconds) => {
@@ -1007,7 +1215,7 @@ const EncoderSummary = () => {
           </div>
 
     <div className="min-h-screen flex items-center justify-center bg-primary">
-      <div className="w-full max-w-[896px] max-h-[747px] min-w-[896px] min-h-[747px] mx-auto bg-card backdrop-blur-md rounded-2xl shadow-2xl p-5">
+      <div className="w-full max-w-[896px] max-h-[896px] min-w-[896px] min-h-[896px] mx-auto bg-card backdrop-blur-md rounded-2xl shadow-2xl p-5">
         <button
           onClick={() =>
             navigate("/stationview", {
@@ -1166,12 +1374,12 @@ const EncoderSummary = () => {
                         </span>
                       </h6>
                     </div>
-                    <div className="flex gap-3">
+                   <div className="flex flex-col gap-3">
                       {/* Download Button */}
                       <button
                         type="button"
                         onClick={handleConfigDownload}
-                        className="flex items-center gap-2 bg-buttonSecondary from-cyan-400 to-blue-500 
+                        className="flex items-center gap-2 w-32 h-10 bg-buttonSecondary from-cyan-400 to-blue-500 
                                                     text-white font-semibold px-4 py-2 rounded-md shadow 
                                                     hover:scale-105 transition"
                       >
@@ -1180,7 +1388,28 @@ const EncoderSummary = () => {
                       </button>
 
                       {/* Upload Button */}
-                      <button
+                      <div className="flex items-center gap-3">
+                        <input
+                            type="file"
+                            accept=".json,.conf,.cfg"
+                            onChange={(e) => setSelectedFile(e.target.files[0] || null)}
+                            className="hidden"
+                            id="configFile"
+                          />
+                           {selectedFile && (
+                            <span className="text-text text-sm max-w-xs truncate" title={selectedFile.name}>
+                              📄 {selectedFile.name}
+                            </span>
+                          )}
+
+                          <button
+                            type="button"
+                            onClick={() => document.getElementById("configFile").click()}
+                            className="bg-buttonPrimary text-white px-4 py-2 rounded-md"
+                          >
+                            <Paperclip size={18} />
+                          </button>
+                           <button
                         type="button"
                         onClick={handleConfigUpload}
                         className="flex items-center gap-2 bg-buttonTertiary from-green-400 to-emerald-500 
@@ -1190,6 +1419,7 @@ const EncoderSummary = () => {
                         <Upload size={18} />
                         Restore
                       </button>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -1533,14 +1763,10 @@ const EncoderSummary = () => {
                                       Current
                                     </span>
                                        <button
-                                      disabled={
-                                        !selectedRows.some(
-                                          (r) => r.filename === row.filename,
-                                        )
-                                      }
                                       onClick={() =>
                                         handleFirmwareUpgrade(row, index)
                                       }
+                                      
                                       className={`px-4 py-1.5 rounded-full text-sm font-semibold transition
                                     ${
                                       selectedRows.some(
@@ -1585,19 +1811,18 @@ const EncoderSummary = () => {
                       Waiting for logs…
                     </div>
                   ) : (
-                    // upgradeLogs.map(() => (
-                    //   <div className="text-blue-100 text-sm px-3 py-2 border-b border-white/10">
-                    //     {upgradeLogs[0] || "Waiting for logs…"}
-                    //   </div>
-                    // ))
-                    upgradeLogs.map((log, idx) => (
-                      <div
-                        key={idx}
-                        className="text-blue-100 text-sm px-3 py-2 border-b border-white/10"
-                      >
-                        {log}
-                      </div>
-                    ))
+                    upgradeLogs.map((log, idx) => {
+                          const statusMatch = log.match(/'status':\s*'([^']+)'/);
+
+                          return (
+                            <div
+                              key={idx}
+                              className="text-blue-100 text-sm px-3 py-2 border-b border-white/10"
+                            >
+                              {statusMatch ? statusMatch[1] : log}
+                            </div>
+                          );
+                        })
                   )}
                 </div>
               </div>
@@ -1645,74 +1870,19 @@ const EncoderSummary = () => {
                 <div>
                   {/* Optional: a contained scroll area for long logs page to avoid page jump */}
                   <div
-                    className="max-h-[48vh] overflow-auto rounded-md"
+                    className="max-h-[60vh] overflow-auto rounded-md"
                     ref={activeTab === "Logs" ? logsContainerRef : null}
                     onScroll={
                       activeTab === "Logs" ? handleLogsScroll : undefined
                     }
                     style={{ background: "#0f172a" }}
                   >
-                    {logs.map((log, idx) => (
-                      <div
-                        key={idx}
-                        className="font-mono text-sm mb-2 px-2 py-1 rounded"
-                        style={{
-                          background: "transparent",
-                          color:
-                            log.type === "WARN"
-                              ? "#facc15"
-                              : log.type === "INFO"
-                                ? "#22d3ee"
-                                : "#fff",
-                          // borderLeft:
-                          //   log.type === "WARN"
-                          //     ? "4px solid #facc15"
-                          //     : log.type === "INFO"
-                          //       ? "4px solid #22d3ee"
-                          //       : "none",
-                        }}
-                      >
-                        <span className="text-blue-300">{log.time}</span>{" "}
-                        <span
-                          className={
-                            log.type === "WARN"
-                              ? "text-yellow-400"
-                              : log.type === "INFO"
-                                ? "text-cyan-400"
-                                : "text-white"
-                          }
-                        >
-                          {log.type}
-                        </span>
-                        : {log.message}
+                    {logs.map((log, index) => (
+                      <div key={index} className="font-mono text-xs text-gray-300 py-1 break-words p-2">
+                        {log}
                       </div>
                     ))}
-                    <div ref={activeTab === "Logs" ? logsEndRef : null} />
-                  </div>
-                  <div className="flex items-center justify-end gap-3 mt-2 text-xs text-blue-200">
-                    <label className="inline-flex items-center gap-1 cursor-pointer select-none">
-                      <input
-                        type="checkbox"
-                        className="accent-cyan-400"
-                        checked={followTail}
-                        onChange={(e) => setFollowTail(e.target.checked)}
-                      />
-                      Follow live
-                    </label>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const el = logsContainerRef.current;
-                        if (el) {
-                          el.scrollTop = el.scrollHeight;
-                        }
-                        setFollowTail(true);
-                      }}
-                      className="px-2 py-1 rounded bg-blue-700 text-white hover:bg-blue-600"
-                      title="Jump to bottom"
-                    >
-                      Jump to bottom
-                    </button>
+                                      
                   </div>
                 </div>
               )}
@@ -1734,7 +1904,7 @@ const EncoderSummary = () => {
       <h2 className="text-xl font-bold text-text mb-3">
         {downloadMessage.includes("successfully")
           ? "Download Successful!"
-          : "Download Failed!"}
+          : "Download Failed!"} 
       </h2>
 
       <p className="text-text text-sm mb-6">
@@ -1751,6 +1921,31 @@ const EncoderSummary = () => {
     </div>
   </div>
 )}
+{uploadStatusPopup && (
+  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+    <div className="bg-card rounded-2xl shadow-2xl p-8 w-[350px] text-center">
+
+      <h2 className="text-xl font-bold text-text mb-3">
+        {uploadMessage.includes("successfully")
+          ? "Upload Successful!"
+          : "Upload Failed!"}
+      </h2>
+
+      <p className="text-text text-sm mb-6">
+        {uploadMessage}
+      </p>
+
+      <button
+        onClick={() => setUploadStatusPopup(false)}
+        className="bg-buttonPrimary text-white px-8 py-2 rounded-lg"
+      >
+        OK
+      </button>
+
+    </div>
+  </div>
+)}
+
     </>
   );
 };

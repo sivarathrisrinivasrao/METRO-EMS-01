@@ -3,10 +3,10 @@
 
 // Allow overriding the backend URL via environment variable
 // e.g., set REACT_APP_API_BASE=http://localhost:8002 for the updated backend
-const port = localStorage.getItem('APP_PORT') ?? '8002';
+const DEFAULT_PORT = localStorage.getItem('APP_PORT') ?? '8002';
 
 //   console.log('gettheportCurrent port',port)
-const API_BASE_URL = 'http://localhost:'+port;
+const API_BASE_URL = 'http://localhost:'+ DEFAULT_PORT;
 // const API_BASE_URL = process.env.REACT_APP_API_BASE || 'http://localhost:8002';
 
 class EncoderService {
@@ -164,13 +164,17 @@ class EncoderService {
      async getConfigDownload(ip) {
         return await this.request(`/encoder/${ip}/downloadconfig`, {
             method: 'GET',
+            responseType: 'blob',
         });
     }
 
-     async configUpload(ip) {
+     async configUpload(ip,selectedFile) {
+        const formData = new FormData();
+            formData.append("file", selectedFile);
+
         return await this.request(`/encoder/${ip}/uploadconfig`, {
             method: 'POST',
-            body: JSON.stringify({  })
+            body: formData
         });
     }
 
@@ -237,74 +241,31 @@ class EncoderService {
         }
     }
 
-     async firmwareUpgrade(
-        { ip,fileName},
-        onStatus
-      ) {
+    async firmwareUpgrade({ ip, fileName }) {
         const url = `${API_BASE_URL}/encoder/${ip}/firmware-update`;
-      
+
         const res = await fetch(url, {
-          method: "POST",
-          headers: {
-            ...(this.token && { Authorization: `Bearer ${this.token}` }),
+            method: "POST",
+            headers: {
+            ...(this.token && {
+                Authorization: `Bearer ${this.token}`,
+            }),
             "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ ip,fileName}),
+            },
+            body: JSON.stringify({ ip, fileName }),
         });
-      
+
         if (!res.ok) {
-          throw new Error(`Firmware upgrade failed (${res.status})`);
+            throw new Error(`Firmware upgrade failed (${res.status})`);
         }
-      
-        const reader = res.body.getReader();
-        const decoder = new TextDecoder();
-        let buffer = "";
-      
-        let completed = false;
-      
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-      
-          buffer += decoder.decode(value, { stream: true });
-      
-          const events = buffer.split(/\r?\n\r?\n/);
-          buffer = events.pop();
-      
-          for (const eventBlock of events) {
-            if (!eventBlock.trim()) continue;
-      
-            const lines = eventBlock.split(/\r?\n/);
-      
-            let eventType = null;
-            let dataValue = null;
-      
-            for (const line of lines) {
-              if (line.startsWith("event:")) {
-                eventType = line.replace("event:", "").trim();
-              }
-              if (line.startsWith("data:")) {
-                dataValue = line.replace("data:", "").trim();
-              }
-            }
-      
-            if (eventType === "status") {
-              onStatus?.(dataValue);
-            }
-      
-            if (eventType === "completed") {
-              completed = true;
-              onStatus?.(dataValue || "Firmware upgrade completed successfully");
-            }
-          }
+
+        if (!res.body) {
+            throw new Error("Firmware upgrade stream not available");
         }
-      
-        if (!completed) {
-          throw new Error("Firmware upgrade did not complete properly");
+
+        return res.body;
         }
-      
-        return true;
-      }
+
 
     async updateDeviceConfiguration(sessionId, config) {
         const response = await this.request(`/device-sessions/${sessionId}/configuration`, {
@@ -387,6 +348,62 @@ class EncoderService {
       
         return await this.request(`/fetch/filePath/${encodeURIComponent(fileName)}`);
       }
+
+
+
+      async copyFirmwareToDevice({
+      source_path,
+      host,
+      // systemName,
+      // passWord,
+      deviceType
+    }) {
+      const url = `http://localhost:${DEFAULT_PORT}/device/filecopy`;
+    
+      if (!source_path || !host || !deviceType) {
+        console.error("Missing required fields:", { source_path, host, deviceType });
+        throw new Error("Cannot send request: missing required fields");
+      }
+    
+      const payload = {
+        source_path,
+        host,
+        // systemName,
+        // passWord,
+        deviceType
+      };
+          
+      try {
+        const response = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+    
+        console.log("Server response status:", response.status);
+    
+        let responseBody;
+        try {
+          responseBody = await response.json();
+          console.log("Server response body:", responseBody);
+        } catch (jsonErr) {
+          responseBody = await response.text();
+          console.log("Server response text:", responseBody);
+        }
+    
+        if (!response.ok) {
+          throw new Error(`Server returned ${response.status}: ${JSON.stringify(responseBody)}`);
+        }
+    
+        return responseBody;
+    
+      } catch (err) {
+        console.error("Firmware copy request failed:", err);
+        throw err;
+      }
+    }
 
 
 
