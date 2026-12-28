@@ -18,6 +18,8 @@ function SettingsPanel({ onClose }) {
     radio_snmp_write: "",
     encoder_snmp_read: "",
     encoder_snmp_write: "",
+    encoder_username: "",
+    encoder_password: "",
     tftp_ip: "",
   });
 
@@ -26,6 +28,8 @@ function SettingsPanel({ onClose }) {
     radio_snmp_write: "",
     encoder_snmp_read: "",
     encoder_snmp_write: "",
+    encoder_username: "",
+    encoder_password: "",
     tftp_ip: "",
   });
 
@@ -73,6 +77,10 @@ function SettingsPanel({ onClose }) {
             encoder_snmp_read: data.settings.encoder_snmp_read || "",
 
             encoder_snmp_write: data.settings.encoder_snmp_write || "",
+
+            encoder_username: data.settings.encoder_username || "",
+
+            encoder_password: data.settings.encoder_password || "",
 
             tftp_ip: data.settings.tftp_ip || "",
           };
@@ -168,6 +176,8 @@ setSaveEnabled(true);
           radio_snmp_write: settings.radio_snmp_write,
           encoder_snmp_read: settings.encoder_snmp_read,
           encoder_snmp_write: settings.encoder_snmp_write,
+          encoder_username: settings.encoder_username,
+          encoder_password: settings.encoder_password,
           tftp_ip: settings.tftp_ip,
         }),
       });
@@ -204,6 +214,12 @@ setSaveEnabled(true);
 
           encoder_snmp_write:
             data.settings.encoder_snmp_write || "",
+          
+          encoder_username:
+            data.settings.encoder_username || "",
+
+          encoder_password:
+            data.settings.encoder_password || "",
 
           tftp_ip:
             data.settings.tftp_ip || "",
@@ -372,6 +388,32 @@ setSaveEnabled(true);
                     type="text"
                     name="encoder_snmp_write"
                     value={settings.encoder_snmp_write}
+                    onChange={handleChange}
+                    className="w-full px-3 py-2.5 rounded-xl bg-white/5 border border-blue-500/30 text-text outline-none focus:border-cyan-400 focus:ring-2
+                      focus:ring-cyan-400/20"/>
+                </div>
+                 <div>
+                  <label className="block text-sm font-medium text-text mb-1.5">
+                    Encoder Username
+                  </label>
+
+                  <input
+                    type="text"
+                    name="encoder_username"
+                    value={settings.encoder_username}
+                    onChange={handleChange}
+                    className="w-full px-3 py-2.5 rounded-xl bg-white/5 border border-blue-500/30 text-text outline-none focus:border-cyan-400 focus:ring-2
+                      focus:ring-cyan-400/20"/>
+                </div>
+                 <div>
+                  <label className="block text-sm font-medium text-text mb-1.5">
+                    Encoder Password
+                  </label>
+
+                  <input
+                    type="text"
+                    name="encoder_password"
+                    value={settings.encoder_password}
                     onChange={handleChange}
                     className="w-full px-3 py-2.5 rounded-xl bg-white/5 border border-blue-500/30 text-text outline-none focus:border-cyan-400 focus:ring-2
                       focus:ring-cyan-400/20"/>

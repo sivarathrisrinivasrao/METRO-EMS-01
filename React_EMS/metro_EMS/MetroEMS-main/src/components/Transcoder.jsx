@@ -165,7 +165,13 @@ const deviceData = location.state?.deviceData;
     const [dowloadStatusPopup,setDowloadStatusPopup] = useState(false);
     const [downloadMessage, setDownloadMessage] = useState("");
 
-  
+    const allowedRoles = ["Admin", "ems_admin", "ems-tech"];
+    const userData = JSON.parse(localStorage.getItem("userData") || "{}");
+    const hasAccess = allowedRoles.includes(userData?.role?.toLowerCase());
+
+    const [previousConfig, setPreviousConfig] = useState(null);
+    const [showConfigModal, setShowConfigModal] = useState(false);
+    const [isApplyConfirmed, setIsApplyConfirmed] = useState(false);
  
   useEffect(() => {
     if (location.state?.activeTab) {
@@ -230,6 +236,11 @@ const deviceData = location.state?.deviceData;
           const resp = await transcoderService.getTranscoderConfig(deviceIp);
           const cfg = resp.config ? JSON.parse(resp.config) : resp;
           setConfig(cfg);
+
+          setTranscoderStats((cfg));
+
+            // Store original configuration for Before comparison
+            setPreviousConfig(cfg);
         } catch (err) {
           console.error(err);
           setError("Failed to load configuration");
@@ -474,7 +485,7 @@ const deviceData = location.state?.deviceData;
     RTSPURL[key] = config?.RSTPURL?.[key] ?? "";
           });
   
-          setTranscoderStats({
+          const formattedConfig = {
             System: {
               firmware: config?.System?.firmware ?? "N/A",
               hardware: config?.System?.hardware ?? "N/A",
@@ -490,7 +501,16 @@ const deviceData = location.state?.deviceData;
               ypos: config?.Quad?.ypos ?? "N/A",
             },
             RTSPURL
-          });
+          }
+          // if (!cancelled) {
+            // Current configuration
+            setTranscoderStats(structuredClone(formattedConfig));
+
+            // Original configuration for Before comparison
+            setPreviousConfig(structuredClone(formattedConfig));
+        // }
+
+
         // }
       } catch (err) {
         if (!cancelled) setError(err.message);
@@ -1035,26 +1055,45 @@ const stopTranscoderSession = async () => {
 
 
 const handleSaveConfiguration = async () => {
-  const ip = location.state?.deviceInfo?.ip;
-  try {
-    if (changedSections.quad) {
-      await transcoderService.quadAPICall(ip, transcoderStats.Quad);
-    }
-
-    if (changedSections.rtsp) {
-      await transcoderService.rTSPAPICall(ip, transcoderStats.RTSPURL);
-    }
-
-    setChangedSections({ quad: false, rtsp: false });
-     setCanApply(true);
-  // const resp = await transcoderService.getTranscoderConfig(ip);
-
-  //   setTranscoderStats(resp.data);
-  //   console.log("Configuration saved successfully");
-  } catch (error) {
-    console.error("Save failed:", error);
-  }
+  setShowConfigModal(true);
 };
+
+const handleConfirmSave = async () => {
+    const ip = location.state?.deviceInfo?.ip;
+
+    try {
+        if (changedSections.quad) {
+            await transcoderService.quadAPICall(
+                ip,
+                transcoderStats.Quad
+            );
+        }
+
+        if (changedSections.rtsp) {
+            await transcoderService.rTSPAPICall(
+                ip,
+                transcoderStats.RTSPURL
+            );
+        }
+
+        // Update original configuration after successful save
+        setPreviousConfig(structuredClone(transcoderStats));
+
+        setChangedSections({
+            quad: false,
+            rtsp: false
+        });
+
+        setCanApply(true);
+
+        setShowConfigModal(false);
+
+    } catch (error) {
+        console.error("Save failed:", error);
+    }
+};
+
+
 
 
 const handleApplyConfiguration = async () => {
@@ -1139,6 +1178,22 @@ const handleDownloadTranscoderLogs = async () => {
     setDowloadStatusPopup(true);
   }
 };
+
+const handleCloseConfigModal = () => {
+    // Restore original configuration
+    setTranscoderStats(structuredClone(previousConfig));
+
+    // Reset changed sections
+    setChangedSections({
+        quad: false,
+        rtsp: false
+    });
+
+      setIsApplyConfirmed(false);
+    // Close popup
+    setShowConfigModal(false);
+};
+
 
 
   return (
@@ -1423,16 +1478,229 @@ const handleDownloadTranscoderLogs = async () => {
                           </button>
                           </div>
                           <div>
-                           <button type="button" 
+                           {/* <button type="button" 
                             className={`bg-buttonTertiary text-white font-semibold px-6 py-2 rounded-md shadow
                                         ${!canApply ? 'opacity-50 cursor-not-allowed' : ''}`}
                             onClick={handleApplyConfiguration}
                             disabled={!canApply}
                           >
                             Apply
-                          </button>
+                          </button> */}
                           </div>
                         </div>
+                        {showConfigModal && (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60">
+
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl w-[750px] max-h-[85vh] overflow-y-auto p-6 relative">
+          <button
+        type="button"
+        onClick={handleCloseConfigModal}
+        className="absolute top-3 right-4 text-gray-500 hover:text-red-500 text-2xl font-bold"
+        title="Close"
+    >
+        &times;
+    </button>
+
+            <h2 className="text-xl font-bold text-text text-center mb-6">
+                Configuration Changes
+            </h2>
+
+            {/* QUAD CONFIGURATION */}
+
+            {changedSections.quad && (
+                <div className="mb-6">
+
+                    <h3 className="text-lg font-semibold text-text mb-3">
+                        Quad Configuration
+                    </h3>
+
+                    <div className="grid grid-cols-2 gap-4">
+
+                        {/* PREVIOUS */}
+
+                        <div className="border border-red-400 rounded-md p-4">
+
+                            <h4 className="text-red-500 font-semibold mb-3">
+                                Previous
+                            </h4>
+
+                            {[
+                                ["Bitrate", previousConfig?.Quad?.bitrate / 1000],
+                                ["Profile", previousConfig?.Quad?.profile],
+                                ["Xpos", previousConfig?.Quad?.xpos],
+                                ["Ypos", previousConfig?.Quad?.ypos]
+                            ].map(([key, value]) => {
+
+                                const currentValue = key === "Bitrate"
+                                    ? transcoderStats?.Quad?.bitrate / 1000
+                                    : transcoderStats?.Quad?.[key.toLowerCase()];
+
+                                if (String(value) === String(currentValue)) return null;
+
+                                return (
+                                    <div key={key} className="flex justify-between gap-3 border-b border-gray-300 py-2">
+                                        <span className="text-text font-medium">{key}</span>
+                                        <span className="text-text break-all">{value ?? "N/A"}</span>
+                                    </div>
+                                );
+                            })}
+
+                        </div>
+
+                        {/* MODIFIED */}
+
+                        <div className="border border-green-400 rounded-md p-4">
+
+                            <h4 className="text-green-500 font-semibold mb-3">
+                                Modified
+                            </h4>
+
+                            {[
+                                ["Bitrate", transcoderStats?.Quad?.bitrate / 1000],
+                                ["Profile", transcoderStats?.Quad?.profile],
+                                ["Xpos", transcoderStats?.Quad?.xpos],
+                                ["Ypos", transcoderStats?.Quad?.ypos]
+                            ].map(([key, value]) => {
+
+                                const previousValue = key === "Bitrate"
+                                    ? previousConfig?.Quad?.bitrate / 1000
+                                    : previousConfig?.Quad?.[key.toLowerCase()];
+
+                                if (String(value) === String(previousValue)) return null;
+
+                                return (
+                                    <div key={key} className="flex justify-between gap-3 border-b border-gray-300 py-2">
+                                        <span className="text-text font-medium">{key}</span>
+                                        <span className="text-green-500 break-all">{value ?? "N/A"}</span>
+                                    </div>
+                                );
+                            })}
+
+                        </div>
+
+                    </div>
+                </div>
+            )}
+
+            {/* RTSP CONFIGURATION */}
+
+            {changedSections.rtsp && (
+                <div className="mb-6">
+
+                    <h3 className="text-lg font-semibold text-text mb-3">
+                        RTSP URL Configuration
+                    </h3>
+
+                    <div className="grid grid-cols-2 gap-4">
+
+                        {/* PREVIOUS */}
+
+                        <div className="border border-red-400 rounded-md p-4">
+
+                            <h4 className="text-red-500 font-semibold mb-3">
+                                Previous
+                            </h4>
+
+                            {["cam1.url", "cam2.url", "cam3.url", "cam4.url"].map(cam => {
+
+                                if (previousConfig?.RTSPURL?.[cam] === transcoderStats?.RTSPURL?.[cam]) {
+                                    return null;
+                                }
+
+                                return (
+                                    <div key={cam} className="flex flex-col border-b border-gray-300 py-2">
+                                        <span className="text-text font-medium">{cam}</span>
+                                        <span className="text-text break-all">
+                                            {previousConfig?.RTSPURL?.[cam] ?? "N/A"}
+                                        </span>
+                                    </div>
+                                );
+                            })}
+
+                        </div>
+
+                        {/* MODIFIED */}
+
+                        <div className="border border-green-400 rounded-md p-4">
+
+                            <h4 className="text-green-500 font-semibold mb-3">
+                                Modified
+                            </h4>
+
+                            {["cam1.url", "cam2.url", "cam3.url", "cam4.url"].map(cam => {
+
+                                if (previousConfig?.RTSPURL?.[cam] === transcoderStats?.RTSPURL?.[cam]) {
+                                    return null;
+                                }
+
+                                return (
+                                    <div key={cam} className="flex flex-col border-b border-gray-300 py-2">
+                                        <span className="text-text font-medium">{cam}</span>
+                                        <span className="text-green-500 break-all">
+                                            {transcoderStats?.RTSPURL?.[cam] ?? "N/A"}
+                                        </span>
+                                    </div>
+                                );
+                            })}
+
+                        </div>
+
+                    </div>
+                </div>
+            )}
+
+            {/* BUTTONS */}
+            <div className="mt-6">
+
+    {/* Confirmation Checkbox */}
+
+    <div className="flex items-center justify-center gap-2 mb-5">
+
+        <input
+            type="checkbox"
+            id="confirmApply"
+            checked={isApplyConfirmed}
+            onChange={(e) => setIsApplyConfirmed(e.target.checked)}
+            className="w-4 h-4 accent-cyan-500 cursor-pointer mb-[15px]"
+        />
+
+        <label
+            htmlFor="confirmApply"
+            className="text-text text-sm cursor-pointer"
+        >
+            You have unapplied changes. Would you like to apply the new configuration or revert to the previous settings?
+        </label>
+
+    </div>
+
+            <div className="flex justify-center gap-4 mt-6">
+
+                <button
+                    type="button"
+                    onClick={handleCloseConfigModal}
+                    className="bg-gray-500 text-white px-6 py-2 rounded-md"
+                >
+                    Reset
+                </button>
+
+                <button
+                    type="button"
+                    onClick={handleConfirmSave}
+                    disabled={!isApplyConfirmed}
+            className={`bg-buttonSecondary text-white px-6 py-2 rounded-md
+                ${!isApplyConfirmed ? 'opacity-50 cursor-not-allowed' : ''}`}
+                >
+                    Apply
+                </button>
+
+            </div>
+            </div>
+
+        </div>
+    </div>
+)}
+
+
                     </>
                                       )}
 

@@ -980,26 +980,48 @@ const TrainRadiosSummary = () => {
     { label: "Auto", value: 3 },
   ];
   const singleStOptions = [
-    { label: "MCS0 (13.5Mbps)", value: 0 },
-    { label: "MCS1 (27Mbps)", value: 1 },
-    { label: "MCS2 (40.5Mbps)", value: 2 },
-    { label: "MCS3 (54Mbps)", value: 3 },
-    { label: "MCS4 (81Mbps)", value: 4 },
-    { label: "MCS5 (108Mbps)", value: 5 },
-    { label: "MCS6 (121.5Mbps)", value: 6 },
-    { label: "MCS7 (135Mbps)", value: 7 },
+    { label: "MCS0 (6.5Mbps)", value: 0 },
+    { label: "MCS1 (13Mbps)", value: 1},
+    { label: "MCS2 (19.5Mbps)", value: 2 },
+    { label: "MCS3 (26Mbps)", value: 3 },
+    { label: "MCS4 (39Mbps)", value: 4 },
+    { label: "MCS5 (52Mbps)", value: 5 },
+    { label: "MCS6 (58.5Mbps)", value: 6 },
+    { label: "MCS7 (65Mbps)", value: 7 },
+    { label: "MCS8 (78Mbps)", value: 8 },
   ];
   const dualStOptions = [
-    { label: "MCS8 (27Mbps)", value: 8 },
-    { label: "MCS9 (54Mbps)", value: 9 },
-    { label: "MCS10 (81Mbps)", value: 10 },
-    { label: "MCS11 (108Mbps)", value: 11 },
-    { label: "MCS12 (121.5Mbps)", value: 12 },
-    { label: "MCS13 (135Mbps)", value: 13 },
-    { label: "MCS14 (202.5Mbps)", value: 14 },
-    { label: "MCS15 (270Mbps)", value: 15 },
+     { label: "MCS0 (13Mbps)", value: 7 },
+    { label: "MCS1 (26Mbps)", value: 8 },
+    { label: "MCS2 (39Mbps)", value: 9 },
+    { label: "MCS3  (52Mbps)", value: 10 },
+    { label: "MCS4  (78Mbps)", value: 11 },
+    { label: "MCS5  (104Mbps)", value: 12 },
+    { label: "MCS6  (117Mbps)", value: 13 },
+    { label: "MCS7  (130Mbps)", value: 14 },
+    { label: "MCS8  (156Mbps)", value: 15 },
   ];
-  const autoStOptions = [...singleStOptions, ...dualStOptions];
+
+  const autoStOptions = [
+  { label: "MCS0 (6.5Mbps)", value: 0 },
+  { label: "MCS1 (13Mbps)", value: 1 },
+  { label: "MCS2 (19.5Mbps)", value: 2 },
+  { label: "MCS3 (26Mbps)", value: 3 },
+  { label: "MCS4 (39Mbps)", value: 4 },
+  { label: "MCS5 (52Mbps)", value: 5 },
+  { label: "MCS6 (58.5Mbps)", value: 6 },
+  { label: "MCS7 (65Mbps)", value: 7 },
+  { label: "MCS8 (78Mbps)", value: 8 },
+  { label: "MCS9 (13Mbps)", value: 9 },
+  { label: "MCS10 (26Mbps)", value: 10 },
+  { label: "MCS11 (39Mbps)", value: 11 },
+  { label: "MCS12 (52Mbps)", value: 12 },
+  { label: "MCS13 (78Mbps)", value: 13 },
+  { label: "MCS14 (104Mbps)", value: 14 },
+  { label: "MCS15 (117Mbps)", value: 15 },
+  { label: "MCS16 (130Mbps)", value: 16 },
+  { label: "MCS17 (156Mbps)", value: 17 },
+];
   const channelOptions = [
     "Auto",
     "36",
@@ -1013,7 +1035,8 @@ const TrainRadiosSummary = () => {
     "161",
   ];
 
-  const [dataStream, setDataStream] = useState("Single");
+  const [dataStream, setDataStream] = useState(1);
+  const [ddrsStatus, setDdrsStatus] = useState(1);
 
   const getDdrsOptions = () => {
     if (dataStream === 1) return singleStOptions; // Single
@@ -1555,15 +1578,9 @@ const TrainRadiosSummary = () => {
                     </label>
                     <select
                       className="w-full bg-input text-text px-4 rounded-md text-md"
-                      value={config?.config?.DDRSstatus ?? ""}
-                      onChange={(e) =>
-                        handleStationConfigChange(
-                          "DDRSstatus",
-                          e.target.value === "" ? null : Number(e.target.value),
-                        )
-                      }
+                     value={ddrsStatus}
+                      onChange={(e) => setDdrsStatus(Number(e.target.value))}
                     >
-                      <option value="">Select Status</option>
 
                       {radioStatusOptions.map((opt) => (
                         <option key={opt.value} value={opt.value}>
@@ -1585,7 +1602,6 @@ const TrainRadiosSummary = () => {
                         )
                       }
                     >
-                      <option value="">Select Data Stream</option>
 
                       {dataStreamsOptions.map((opt) => (
                         <option key={opt.value} value={opt.value}>
@@ -1595,7 +1611,9 @@ const TrainRadiosSummary = () => {
                     </select>
                   </div>
 
-                  {config?.config?.DDRSstatus === 1 && (
+                {ddrsStatus === 1 &&  <div>
+
+                  {config?.config?.dataStreams === "1" && (
                     <div className="flex gap-1">
                       <label className="w-full text-text mb-1 block">
                         DDRS Maximum Data Rate
@@ -1612,7 +1630,6 @@ const TrainRadiosSummary = () => {
                           )
                         }
                       >
-                        <option value="">Select Status</option>
 
                         {getDdrsOptions().map((opt) => (
                           <option key={opt.value} value={opt.value}>
@@ -1622,7 +1639,60 @@ const TrainRadiosSummary = () => {
                       </select>
                     </div>
                   )}
-                  {config?.config?.DDRSstatus === 1 && (
+                  {config?.config?.dataStreams === "1" && (
+                    <div className="flex gap-1 pt-[10px]">
+                      <label className="w-full text-text mb-1 block">
+                        DDRS Minimum Data Rate
+                      </label>
+
+                      <select
+                        className="w-full bg-input text-text px-4 rounded-md text-md"
+                        value={config?.config?.DDRSminDataRate ?? ""}
+                        onChange={(e) =>
+                          handleStationConfigChange(
+                            "DDRSminDataRate",
+                            e.target.value === ""
+                              ? null
+                              : Number(e.target.value),
+                          )
+                        }
+                      >
+
+                        {getDdrsOptions().map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+                     {config?.config?.dataStreams === "2" && (
+                    <div className="flex gap-1">
+                      <label className="w-full text-text mb-1 block">
+                        DDRS Maximum Data Rate
+                      </label>
+                      <select
+                        className="w-full bg-input text-text px-4 rounded-md text-md"
+                        value={config?.config?.DDRSmaxDataRate ?? ""}
+                        onChange={(e) =>
+                          handleStationConfigChange(
+                            "DDRSmaxDataRate",
+                            e.target.value === ""
+                              ? null
+                              : Number(e.target.value),
+                          )
+                        }
+                      >
+
+                        {getDdrsOptions().map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+                  {config?.config?.dataStreams === "2" && (
                     <div className="flex gap-1">
                       <label className="w-full text-text mb-1 block">
                         DDRS Minimum Data Rate
@@ -1640,7 +1710,6 @@ const TrainRadiosSummary = () => {
                           )
                         }
                       >
-                        <option value="">Select Status</option>
 
                         {getDdrsOptions().map((opt) => (
                           <option key={opt.value} value={opt.value}>
@@ -1650,6 +1719,34 @@ const TrainRadiosSummary = () => {
                       </select>
                     </div>
                   )}
+                   {config?.config?.dataStreams === "3" && (
+                    <div className="flex gap-1">
+                      <label className="w-full text-text mb-1 block">
+                        DDRS Minimum Data Rate
+                      </label>
+
+                      <select
+                        className="w-full bg-input text-text px-4 rounded-md text-md"
+                        value={config?.config?.DDRSminDataRate ?? ""}
+                        onChange={(e) =>
+                          handleStationConfigChange(
+                            "DDRSminDataRate",
+                            e.target.value === ""
+                              ? null
+                              : Number(e.target.value),
+                          )
+                        }
+                      >
+
+                        {getDdrsOptions().map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+                  </div>}
 
                   <div className="flex gap-1">
                     <label className="w-full text-text mb-1 block">
