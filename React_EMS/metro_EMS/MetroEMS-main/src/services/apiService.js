@@ -129,6 +129,20 @@ class ApiService {
         });
       }
 
+    async syncFirmware() {
+    return await this.request('/sync/firmwares', {
+        method: 'GET'
+    });
+    }
+
+    async auditLog(data) {
+        return await this.request('/audit/log', {
+            method: 'POST',
+            body: JSON.stringify(data)
+        });
+    }
+
+
       async getStations() {
         return await this.request('/stations', {
           method: 'GET'

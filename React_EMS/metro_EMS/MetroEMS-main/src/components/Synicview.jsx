@@ -3,6 +3,8 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { RefreshCw } from 'lucide-react';
 import apiService from '../services/apiService';
 import transcoderService from '../services/transcoderService';
+import { hasAccess } from '../utlis/authUtils';
+import { handleAuditLog } from '../utlis/authUtils';
 
 function SynicView() {
   const navigate = useNavigate();
@@ -79,7 +81,8 @@ useEffect(() => {
       try {
         [nodesRes, facilitiesRes] = await Promise.all([
           apiService.syncNodes(),
-          apiService.syncFacilities()
+          apiService.syncFacilities(),
+          apiService.syncFirmware()
         ]);
       } catch (err) {
         setDiscoveryError("Sync failed: " + err.message);
@@ -125,7 +128,7 @@ useEffect(() => {
         </div>
 
         <button
-          className="text-text hover:text-red-500 transition ml-2"
+          className="text-text hover:text-blue-500 transition ml-2"
           onClick={handleLogout}
           title="Logout"
         >
@@ -179,25 +182,40 @@ useEffect(() => {
 
               <button
                 type="button"
-                onClick={handleSyncAll}
-                className="flex items-center gap-2 px-4 py-2 rounded-lg
-                          bg-buttonPrimary hover:bg-blue-600
-                          text-white text-sm font-semibold transition shadow-md"
+               onClick={async () => {
+                  await Promise.all([
+                    handleSyncAll(),
+                    handleAuditLog("SyncicView", "Data Sync")
+                  ]);
+                }}
+                disabled={!hasAccess()}
+                 className={`flex items-center gap-2 px-4 py-2 rounded-lg
+                text-white text-sm font-semibold transition shadow-md
+                ${
+                  !hasAccess()
+                    ? "bg-buttonSecondary from-cyan-400 to-blue-500 opacity-50 cursor-not-allowed"
+                    : "bg-buttonPrimary hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center gap-2"
+                }`}
               >
                 <RefreshCw size={16} className={isSyncing ? "animate-spin" : ""} />
-                {isSyncing ? "Syncing..." : "Sync"}
+                {isSyncing ? "Global Syncing..." : "Global Sync"}
               </button>
               
             </div>
             <div className="flex items-center justify-end mb-3">
                <button
                 type="button"
-                onClick={() => setShowConfigSyncPopup(true)}
-                className="flex items-center gap-2 px-4 py-2 rounded-lg
-                          bg-buttonPrimary hover:bg-blue-600
-                          text-white text-sm font-semibold transition shadow-md"
+                disabled={!hasAccess()}
+                onClick={() =>{ setShowConfigSyncPopup(true);handleAuditLog("SyncicView", "Config Data Sync");}}
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg
+                  text-white text-sm font-semibold transition shadow-md
+                  ${
+                    !hasAccess()
+                      ? "bg-buttonSecondary from-cyan-400 to-blue-500 opacity-50 cursor-not-allowed"
+                      : "bg-buttonPrimary hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center gap-2"
+                  }`}
               >
-                <RefreshCw size={16} className={isSyncing ? "animate-spin" : ""} />
+                {/* <RefreshCw size={16} className={isSyncing ? "animate-spin" : ""} /> */}
                 Config Sync
               </button>
             </div>
@@ -222,6 +240,7 @@ useEffect(() => {
               type="submit"
               // disabled={!syncSuccess}
               disabled={checkSyncResult?.sync}
+              onClick={() => handleAuditLog("SyncicView", "Clicked Next")}
               className={`mt-8 w-full bg-buttonSecondary
                           hover:from-cyan-500 hover:to-blue-600
                           text-white font-semibold py-3 rounded-xl

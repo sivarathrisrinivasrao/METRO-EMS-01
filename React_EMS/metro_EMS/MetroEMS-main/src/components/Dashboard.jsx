@@ -27,6 +27,7 @@ import trainradiosService from "../services/trainradiosService";
 import ioboxcontrollerservice from "../services/ioboxcontrollerService";
 import encoderService from "../services/encoderService";
 import SettingsPanel from "./setting";
+import { handleAuditLog } from "../utlis/authUtils";
 
 const staticDeviceLists = {};
 
@@ -508,8 +509,15 @@ function Dashboard() {
 
   const [selected, setSelected] = useState("");
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+
+     await handleAuditLog(
+    "Dashboard",
+    selected === "stationview"
+      ? "Selected Station Equipment"
+      : "Selected Train Equipment"
+  );
 
     if (!selected) return;
 

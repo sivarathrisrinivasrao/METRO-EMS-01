@@ -19,6 +19,8 @@ import firmWareimage from '../assets/images/firmwareversion.png'
 import hardwareimage from '../assets/images/hardware.png'
 import TroubleshootTranscoder from './TroubleShootTranscoder';
 import SettingsPanel from './setting';
+import { handleAuditLog ,hasAccess} from '../utlis/authUtils';
+
 
 const tabs = [
   { name: 'Connectivity', icon: <Activity size={18} /> },
@@ -167,7 +169,6 @@ const deviceData = location.state?.deviceData;
 
     const allowedRoles = ["Admin", "ems_admin", "ems-tech"];
     const userData = JSON.parse(localStorage.getItem("userData") || "{}");
-    const hasAccess = allowedRoles.includes(userData?.role?.toLowerCase());
 
     const [previousConfig, setPreviousConfig] = useState(null);
     const [showConfigModal, setShowConfigModal] = useState(false);
@@ -1293,7 +1294,9 @@ const handleCloseConfigModal = () => {
               <button
                 key={tab.name}
                 disabled={isDisabled}
-                onClick={() => setActiveTab(tab.name)}
+                onClick={() =>{ setActiveTab(tab.name);
+                  handleAuditLog("Individual Transcoder page", `${tab.name}`);
+                }}
                 className={`flex items-center gap-2 px-6 py-3 font-semibold text-sm transition
                   ${activeTab === tab.name
                     ? 'text-text border-b-2 border-cyan-300'
@@ -1475,10 +1478,12 @@ const handleCloseConfigModal = () => {
                         <div className="flex justify-center gap-4 mt-4">
                           <div>
                           <button type="button" 
-                           className={`bg-buttonSecondary from-cyan-400 to-blue-500 justify-end text-white font-semibold px-6 py-2 rounded-md shadow
-                             ${!changedSections.quad && !changedSections.rtsp ? 'opacity-50 cursor-not-allowed' : ''}`}
-                          onClick={handleSaveConfiguration}
-                          disabled={!changedSections.quad && !changedSections.rtsp}
+                           className={`text-white font-semibold px-6 py-2 rounded-md shadow
+                             ${(!changedSections.quad && !changedSections.rtsp) || !hasAccess() ? "bg-buttonSecondary opacity-50 cursor-not-allowed" : "bg-blue-600 hover:bg-blue-700"}`}
+                          onClick={() => {handleSaveConfiguration();
+                            handleAuditLog("Transcoder", "Clicked on Save Configuration");
+                          }}
+                          disabled={(!changedSections.quad && !changedSections.rtsp) ||  !hasAccess()}
                           >
                             Save
                           </button>
@@ -1500,7 +1505,9 @@ const handleCloseConfigModal = () => {
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl w-[750px] max-h-[85vh] overflow-y-auto p-6 relative">
           <button
         type="button"
-        onClick={handleCloseConfigModal}
+        onClick={() => {handleCloseConfigModal();
+           handleAuditLog("Transcoder Config popup", "Clicked on close button");
+        }}
         className="absolute top-3 right-4 text-gray-500 hover:text-red-500 text-2xl font-bold"
         title="Close"
     >
@@ -1683,7 +1690,10 @@ const handleCloseConfigModal = () => {
 
                 <button
                     type="button"
-                    onClick={handleCloseConfigModal}
+                    disabled={!hasAccess()}
+                    onClick={() =>{ handleCloseConfigModal();
+                      handleAuditLog("Transcoder Configuration", "Clicked Reset");
+                    }}
                     className="bg-gray-500 text-white px-6 py-2 rounded-md"
                 >
                     Reset
@@ -1691,12 +1701,14 @@ const handleCloseConfigModal = () => {
 
                 <button
                     type="button"
-                    onClick={handleConfirmSave}
-                   disabled={!isApplyConfirmed || loading}
+                    onClick={() => {handleConfirmSave();
+                      handleAuditLog("Transcoder configuration", "Applied Configuration");
+                    }}
+                   disabled={!isApplyConfirmed || loading || !hasAccess()}
                     className={`text-white px-6 py-2 rounded-md ${
-                      !isApplyConfirmed || loading
-                        ? "bg-gray-400 opacity-50 cursor-not-allowed"
-                        : "bg-blue-600 hover:bg-blue-700"
+                      !isApplyConfirmed || loading || !hasAccess()
+                        ? "bg-buttonSecondary opacity-50 cursor-not-allowed"
+                        : "bg-buttonPrimary hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center gap-2"
                     }`}
                   >
                     {loading ? "Applying..." : "Apply"}
@@ -1805,6 +1817,7 @@ const handleCloseConfigModal = () => {
                     <button
                     type="button"
                     onClick={() =>{
+                        handleAuditLog("Transcoder", "Clicked on Troubleshoot");
                       navigate("/transcoder/troubleshoot", {
                         state: {
                           activeTab: "Connectivity",
@@ -1885,8 +1898,15 @@ const handleCloseConfigModal = () => {
                                   {row.status === FIRMWARE_STATUS.DOWNLOAD && (
                                     <div className="flex items-center gap-2 whitespace-nowrap">
                                     <button
-                                      onClick={() => handlePushFirmware(row.filename, i)}
-                                      className="px-4 py-1.5 rounded-full text-sm font-semibold text-text bg-blue-600 hover:bg-blue-700"
+                                      onClick={() =>{ handlePushFirmware(row.filename, i);
+                                        handleAuditLog("Firmware", `Download Firmware: ${row.filename}`);
+                                      }}
+                                      disabled={!hasAccess()}
+                                      className={`px-4 py-1.5 rounded-full text-sm font-semibold text-white ${
+                                          !hasAccess()
+                                            ? "bg-buttonSecondary opacity-50 cursor-not-allowed"
+                                            : "bg-blue-600 hover:bg-blue-700"
+                                        }`}
                                     >
                                       Download
                                     </button>
@@ -1916,10 +1936,12 @@ const handleCloseConfigModal = () => {
                                   {row.status === FIRMWARE_STATUS.READY && !isNewDevice && (
                                     <div className="flex items-center gap-2 whitespace-nowrap">
                                     <button
-                                      disabled={!isSelected || isBusy}
-                                      onClick={() => handleFirmwareUpgrade(row, i)}
+                                      disabled={!isSelected || isBusy || !hasAccess()}
+                                      onClick={() =>{ handleFirmwareUpgrade(row, i);
+                                        handleAuditLog("Firmware", `Firmware upgrade button clicked`);
+                                      }}
                                       className={`px-4 py-1.5 rounded-full text-sm font-semibold text-white ${
-                                        isSelected && !isBusy
+                                        isSelected && !isBusy || !hasAccess()
                                           ? "bg-blue-600 hover:bg-blue-700"
                                           : "bg-gray-500 cursor-not-allowed"
                                       }`}
@@ -1972,8 +1994,10 @@ const handleCloseConfigModal = () => {
                                       Already Exists
                                     </span>
                                     <button
-                                      disabled={!isSelected || isBusy}
-                                      onClick={() => handleFirmwareUpgrade(row, i)}
+                                      disabled={!isSelected || isBusy ||  !hasAccess() }
+                                      onClick={() =>{ handleFirmwareUpgrade(row, i);
+                                        handleAuditLog("Firmware", `Firmware retry button clicked`);
+                                      }}
                                       className={`px-1 py-1 rounded-full text-sm font-semibold text-white ${
                                         isSelected && !isBusy
                                           ? "bg-blue-600 hover:bg-blue-700"
@@ -1991,8 +2015,10 @@ const handleCloseConfigModal = () => {
                                       Current
                                     </span>
                                     <button
-                                      disabled={!isSelected || isBusy}
-                                      onClick={() => handleFirmwareUpgrade(row, i)}
+                                      disabled={!isSelected || isBusy || !hasAccess()}
+                                      onClick={() =>{ handleFirmwareUpgrade(row, i);
+                                          handleAuditLog("Firmware", `Firmware retry button clicked`);
+                                      }}
                                       className={`px-1 py-1 rounded-full text-sm font-semibold text-white ${
                                         isSelected && !isBusy
                                           ? "bg-blue-600 hover:bg-blue-700"
@@ -2010,8 +2036,10 @@ const handleCloseConfigModal = () => {
                                       Upgraded
                                     </span>
                                    <button
-                                      disabled={!isSelected || isBusy}
-                                      onClick={() => handleFirmwareUpgrade(row, i)}
+                                      disabled={!isSelected || isBusy || !hasAccess()}
+                                      onClick={() =>{ handleFirmwareUpgrade(row, i);
+                                          handleAuditLog("Firmware", `Firmware retry button clicked`);
+                                      }}
                                       className={`px-1 py-1 rounded-full text-sm font-semibold text-white ${
                                         isSelected && !isBusy
                                           ? "bg-blue-600 hover:bg-blue-700"
@@ -2029,8 +2057,10 @@ const handleCloseConfigModal = () => {
                                       Failed
                                     </span>
                                     <button
-                                      disabled={!isSelected || isBusy}
-                                      onClick={() => handleFirmwareUpgrade(row, i)}
+                                      disabled={!isSelected || isBusy || !hasAccess()}
+                                      onClick={() =>{ handleFirmwareUpgrade(row, i);
+                                          handleAuditLog("Firmware", `Firmware retry button clicked`);
+                                      }}
                                       className={`px-1 py-1 rounded-full text-sm font-semibold text-white ${
                                         isSelected && !isBusy
                                           ? "bg-blue-600 hover:bg-blue-700"
@@ -2098,7 +2128,9 @@ const handleCloseConfigModal = () => {
               <div className="text-text text-lg font-semibold">System Logs</div>
               <div className="flex gap-2">
                 <button
-                  onClick={handleDownloadTranscoderLogs}
+                  onClick={() => {handleDownloadTranscoderLogs();
+                     handleAuditLog("Transcoder", "Download logs button clicked");
+                  }}
                   disabled={loadingLogRefresh}
                   className="bg-buttonPrimary hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center gap-2 disabled:opacity-50"
                 >
@@ -2107,7 +2139,9 @@ const handleCloseConfigModal = () => {
                 </button>
 
                   <button
-                  onClick={fetchLogs}
+                  onClick={() => {fetchLogs();
+                    handleAuditLog("Transcoder", "Refresh button clicked in Transcoder Logs");
+                  }}
                   disabled={loadingRefresh}
                   className="bg-buttonPrimary hover:bg-blue-700 disabled:opacity-50 text-white font-semibold px-4 py-2 rounded-md flex items-center gap-2"
                 >

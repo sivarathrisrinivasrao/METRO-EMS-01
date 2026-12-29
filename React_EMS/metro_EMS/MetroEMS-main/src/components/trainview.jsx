@@ -27,6 +27,7 @@ import trainradiosService from "../services/trainradiosService";
 import ioboxcontrollerservice from "../services/ioboxcontrollerService";
 import encoderService from "../services/encoderService";
 import SettingsPanel from "./setting";
+import { handleAuditLog } from "../utlis/authUtils";
 
 // Static fallback device lists
 const staticDeviceLists = {
@@ -712,7 +713,9 @@ function TrainView() {
                   />
 
                   <button
-                    onClick={discoverDevices}
+                    onClick={() => {discoverDevices();
+                      handleAuditLog("Train Menu", "Train Devices Discover");
+                    }}
                     disabled={!trainId || isDiscovering}
                     disabled={!isValidTrainNumber(trainId) || isDiscovering}
                     className="bg-buttonPrimary hover:bg-blue-600 text-white px-4 py-2
@@ -732,7 +735,9 @@ function TrainView() {
                 <>
                  <div className="flex items-center justify-end w-auto max-w-[800px] min-w-[700px]">
                 <button 
-                 onClick={handleDownloadLogs}
+                 onClick={() => {handleDownloadLogs();
+                  handleAuditLog("Individual Train Menu", "Download devices zip file of Logs");
+                 }}
                  disabled={loadingLogRefresh}
                 className="bg-buttonPrimary hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center gap-2">
                     <Download size={18} />
@@ -745,6 +750,7 @@ function TrainView() {
                         <>
                     <button
                       onClick={() => {
+                        handleAuditLog("Individual Train Device", `${discoveredDevices.TR}- ${discoveredDevices.TR}`);
                         const device = {
                           label: discoveredDevices.TR,
                           sysName: "Train Radio",
@@ -830,6 +836,7 @@ function TrainView() {
                       {/* <div className="flex items-center gap-2 w-auto max-w-[800px] min-w-[700px] pr-[35px]"> */}
                     <button
                       onClick={() => {
+                        handleAuditLog("Individual OBC Device", `${discoveredDevices.OBC}- ${discoveredDevices.OBC}`);
                         const device = {
                           label: discoveredDevices.OBC,
                           sysName: "OBC",
@@ -913,6 +920,7 @@ function TrainView() {
                     <>
                     <button
                       onClick={() => {
+                        handleAuditLog("Individual IO BOX Device", `${discoveredDevices["IO BOX"]}- ${discoveredDevices["IO BOX"]}`);
                         const device = {
                           label: discoveredDevices["IO BOX"],
                           sysName: "IO Box Controller",

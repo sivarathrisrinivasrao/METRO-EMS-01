@@ -82,11 +82,11 @@ useEffect(() => {
       }
 
       const data = await response.json();
-      localStorage.setItem("userData", JSON.stringify(data))
+      const allowedRoles = ["admin", "admin-ems", "tech-ems"];
 
-      if (data.token) {
-        localStorage.setItem("authToken", data.token);
-      }
+      const userRole = data?.role?.toLowerCase();
+
+      localStorage.setItem("userData", JSON.stringify(data));
 
       onLoginSuccess();
       navigate("/synicview", { replace: true,state: { loginData: data }, });

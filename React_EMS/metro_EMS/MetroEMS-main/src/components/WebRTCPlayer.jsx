@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { handleAuditLog } from "../utlis/authUtils";
 
 export default function WebRTCPlayer() {
   const videoRef = useRef(null);
@@ -71,7 +72,9 @@ export default function WebRTCPlayer() {
 
      <div className="flex justify-center gap-4 mt-4">
       <button
-        onClick={start}
+        onClick={() => {start();
+           handleAuditLog("Transcoder troubleshoot", "Clicked on start stream");
+        }}
         className="px-2 py-1 bg-gradient-to-r from-cyan-400 to-blue-600
                    hover:from-cyan-500 hover:to-blue-700
                    text-white text-sm font-semibold rounded-lg
@@ -81,7 +84,9 @@ export default function WebRTCPlayer() {
       </button>
 
       <button
-        onClick={stop}
+        onClick={() => {stop();
+          handleAuditLog("Transcoder troubleshoot", "Clicked on stop stream");
+        }}
         className="px-2 py-1 bg-gradient-to-r from-red-400 to-pink-600
                    hover:from-red-500 hover:to-pink-700
                    text-white text-sm font-semibold rounded-lg

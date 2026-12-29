@@ -4,6 +4,7 @@
   import { apiService } from "../services/apiService";
   import { transcoderService } from '../services/transcoderService';
   import WebRTCPlayer from "./WebRTCPlayer";
+import { handleAuditLog } from "../utlis/authUtils";
 
   const TroubleshootTranscoder = () => {
     const navigate = useNavigate();
@@ -363,9 +364,9 @@ const bytes = 620.372 / 600;
                     >
                       <span>{item.displayName}</span>
                       {item.status === "success" ? (
-                          <span className="text-green-400">✔ {item.status === "success" ?  "" : "Failed" } <button type="button" className="bg-gradient-to-r from-cyan-400 to-blue-500 text-white text-xs font-semibold px-1 py-1 rounded-md shadow" onClick={() => handleCamStatus(item.name)}>ping</button> {item.value ? `(${formatValue(item.value)})` : ""}</span>
+                          <span className="text-green-400">✔ {item.status === "success" ?  "" : "Failed" } <button type="button" className="bg-gradient-to-r from-cyan-400 to-blue-500 text-white text-xs font-semibold px-1 py-1 rounded-md shadow" onClick={() =>{ handleCamStatus(item.name); handleAuditLog("Transcoder troubleshoot page", `Clicked on ${item.name}`);}}>ping</button> {item.value ? `(${formatValue(item.value)})` : ""}</span>
                         ) : item.status === "failure" ? (
-                          <span className="text-red-400" style={{paddingRight:"65px"}}>✖ <button type="button" className="bg-gradient-to-r from-cyan-400 to-blue-500 text-white text-xs font-semibold px-1 py-1 rounded-md shadow" onClick={() => handleCamStatus(item.name)}>ping</button> {item.value ? `(${formatValue(item.value)})` : ""}</span>
+                          <span className="text-red-400" style={{paddingRight:"65px"}}>✖ <button type="button" className="bg-gradient-to-r from-cyan-400 to-blue-500 text-white text-xs font-semibold px-1 py-1 rounded-md shadow" onClick={() =>{ handleCamStatus(item.name); handleAuditLog("Transcoder troubleshoot page", `Clicked on ${item.name}`);}}>ping</button> {item.value ? `(${formatValue(item.value)})` : ""}</span>
                         ) : (
                           <span className="text-yellow-400 animate-pulse">Checking...</span>
                         )}
@@ -379,7 +380,9 @@ const bytes = 620.372 / 600;
                         
                         <button
                           className="absolute top-2 right-2 text-red-400"
-                          onClick={() => setShowTerminal(false)}
+                          onClick={() =>{ setShowTerminal(false);
+                             handleAuditLog("Transcoder Troubleshoot", "Clicked on Close Terminal button");
+                          }}
                         >
                           ✖
                         </button>
@@ -444,6 +447,7 @@ const bytes = 620.372 / 600;
             <button
               onClick={() =>{
                   // fetchLogs();
+                  handleAuditLog("Transcoder troubleshoot", "Clicked on logs button");
                 navigate(`/device/transcoder/${location.state?.deviceId || "1"}`, {
                   state: {
                     activeTab: "Logs",

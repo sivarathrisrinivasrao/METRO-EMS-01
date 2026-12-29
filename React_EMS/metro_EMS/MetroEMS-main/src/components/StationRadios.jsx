@@ -29,6 +29,7 @@ import {
 // import SignalIconn from './signalIcon';
 import SignalIconn from "./signalIcon";
 import SettingsPanel from "./setting";
+import { handleAuditLog, hasAccess } from "../utlis/authUtils";
 
 const tabs = [
   { name: "Connectivity", icon: <Activity size={18} /> },
@@ -1311,7 +1312,9 @@ const handleConfirmSave = async () => {
               <button
                 key={tab.name}
                 disabled={isDisabled}
-                onClick={() => setActiveTab(tab.name)}
+                onClick={() =>{ setActiveTab(tab.name);
+                  handleAuditLog("Individual Station Radio page", `${tab.name}`);
+                }}
                 className={`flex items-center gap-2 px-6 py-3 font-semibold text-sm transition
                             ${
                               activeTab === tab.name
@@ -1335,7 +1338,9 @@ const handleConfirmSave = async () => {
           <>
             <div className="flex gap-4 justify-center mb-6">
               <button
-                onClick={() => setConfigTab("basic")}
+                onClick={() =>{ setConfigTab("basic");
+                  handleAuditLog("Station Radio Configuration", "Basic");
+                }}
                 className={`px-4 py-2 rounded-t-md font-medium ${
                   configTab === "basic"
                     ? "bg-buttonPrimary text-white"
@@ -1346,7 +1351,9 @@ const handleConfirmSave = async () => {
               </button>
 
               <button
-                onClick={() => setConfigTab("advanced")}
+                onClick={() =>{ setConfigTab("advanced");
+                   handleAuditLog("Station Radio Configuration", "Advanced");
+                }}
                 className={`px-4 py-2 rounded-t-md font-medium ${
                   configTab === "advanced"
                     ? "bg-buttonPrimary text-white"
@@ -1849,16 +1856,19 @@ const handleConfirmSave = async () => {
                 </button> */}
                 <button
                   type="button"
-                  onClick={handleOpenConfigModal}
-                  disabled={!isChanged || loading}
+                  onClick={() => {
+                        handleOpenConfigModal();
+                        handleAuditLog("Station Radios", "Clicked on Save Configuration");
+                      }}
+                  disabled={!isChanged || loading || !hasAccess()}
                 className={`text-white font-semibold px-6 py-2 rounded-md shadow
-  ${
-    !isChanged
-      ? "bg-gray-400 opacity-50 cursor-not-allowed"
-      : "bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700"
-  }`}
+                    ${
+                      !isChanged || !hasAccess()
+                        ? "bg-buttonSecondary opacity-50 cursor-not-allowed"
+                        : "bg-buttonPrimary hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center gap-2"
+                    }`}
                 >
-                  Review Changes
+                  Save
                 </button>
               </div>
 
@@ -1888,7 +1898,9 @@ const handleConfirmSave = async () => {
       {/* Close Button */}
       <button
         type="button"
-        onClick={() => setShowConfigModal(false)}
+        onClick={() =>{ setShowConfigModal(false);
+          handleAuditLog("Station Radio Config popup", "Clicked on close button");
+        }}
         className="absolute top-3 right-4 text-gray-500 hover:text-red-500 text-2xl font-bold"
       >
         &times;
@@ -1974,9 +1986,11 @@ const handleConfirmSave = async () => {
 
         <button
           type="button"
+          disabled={!hasAccess()}
           onClick={() => {
             handleResetConfiguration();
             setIsApplyConfirmed(false);
+            handleAuditLog("Station Device configuration", "Clicked Reset");
           }}  
           className="bg-gray-500 hover:bg-gray-600 text-white px-6 py-2 rounded-md"
         >
@@ -1985,13 +1999,18 @@ const handleConfirmSave = async () => {
 
         <button
           type="button"
-          onClick={handleConfirmSave}
-          disabled={!isApplyConfirmed || loading}
-          className={`text-white px-6 py-2 rounded-md ${
-            !isApplyConfirmed || loading
-              ? "bg-gray-400 opacity-50 cursor-not-allowed"
-              : "bg-blue-600 hover:bg-blue-700"
-          }`}
+          onClick={() => {
+            handleConfirmSave();
+            handleAuditLog("Station Radios configuration", "Applied Configuration");
+          }}
+
+          disabled={!isApplyConfirmed || loading || !hasAccess()}
+          className={`text-white font-semibold px-6 py-2 rounded-md shadow
+            ${
+              !isApplyConfirmed || loading ||!hasAccess()
+                ? "bg-buttonSecondary opacity-50 cursor-not-allowed"
+                : "bg-buttonPrimary hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center gap-2"
+            }`}
         >
           {loading ? "Applying..." : "Apply"}
         </button>
@@ -2277,7 +2296,8 @@ const handleConfirmSave = async () => {
               <div className="flex justify-center mt-[20px]">
                 <button
                   type="button"
-                  onClick={() =>
+                  onClick={() =>{
+                    handleAuditLog("Station Radios", "Clicked on Troubleshoot");
                     navigate("/station-radios/troubleshoot", {
                       state: {
                         state: {
@@ -2287,6 +2307,7 @@ const handleConfirmSave = async () => {
                         },
                       },
                     })
+                  }
                   }
                   className="bg-buttonPrimary from-cyan-400 to-blue-500
                       text-white font-semibold px-6 py-2 rounded-md shadow"
@@ -2388,10 +2409,16 @@ const handleConfirmSave = async () => {
                                 <td className="p-3 text-center">
                                   {row.status === "download" && (
                                     <button
-                                      onClick={() =>
+                                      onClick={() =>{
                                         handlePushFirmware(row.filename, index)
-                                      }
-                                      className="px-4 py-1.5 rounded-full text-sm font-semibold text-white bg-blue-600"
+                                        handleAuditLog("Firmware", `Download Firmware: ${row.filename}`);
+                                      }}
+                                      disabled={!hasAccess()}
+                                      className={`px-4 py-1.5 rounded-full text-sm font-semibold text-white ${
+                                        !hasAccess()
+                                          ? "bg-buttonSecondary opacity-50 cursor-not-allowed"
+                                          : "bg-blue-600 hover:bg-blue-700"
+                                      }`}
                                     >
                                       Download
                                     </button>
@@ -2406,15 +2433,18 @@ const handleConfirmSave = async () => {
                                   {row.status === "upgrade" && (
                                     <button
                                       disabled={
+                                        !hasAccess() ||
                                         !selectedRows.some(
                                           (r) => r.filename === row.filename,
                                         )
                                       }
-                                      onClick={() =>
+                                      onClick={() =>{
                                         handleFirmwareUpgrade(row, index)
-                                      }
+                                        handleAuditLog("Firmware", `Firmware upgrade button clicked`);
+                                      }}
                                       className={`px-4 py-1.5 rounded-full text-sm font-semibold transition
                                     ${
+                                       !hasAccess() ||
                                       selectedRows.some(
                                         (r) => r.filename === row.filename,
                                       )
@@ -2451,15 +2481,18 @@ const handleConfirmSave = async () => {
                                     </span>
                                      <button
                                       disabled={
+                                         !hasAccess() ||
                                         !selectedRows.some(
                                           (r) => r.filename === row.filename,
                                         )
                                       }
-                                      onClick={() =>
+                                      onClick={() =>{
                                         handleFirmwareUpgrade(row, index)
-                                      }
+                                        handleAuditLog("Firmware", `Firmware upgrade retry button clicked`);
+                                     }}
                                       className={`px-4 py-1.5 rounded-full text-sm font-semibold transition
                                     ${
+                                       !hasAccess() ||
                                       selectedRows.some(
                                         (r) => r.filename === row.filename,
                                       )
@@ -2523,14 +2556,18 @@ const handleConfirmSave = async () => {
               <div className="text-text text-lg font-semibold">System Logs</div>
               <div className="flex gap-2">
                  <button 
-                  onClick={handleDownloadStationLogs}
+                  onClick={() => {handleDownloadStationLogs();
+                    handleAuditLog("Station Radios", "Download logs button clicked");
+                  }}
                    disabled={loadingLogRefresh}
                   className="bg-buttonPrimary hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center gap-2">
                     <Download size={18} />
                      {loadingLogRefresh ? "Downloading..." : "Download Logs"}
                   </button>
                 <button
-                  onClick={fetchLogs}
+                  onClick={() => {fetchLogs();
+                    handleAuditLog("Station Radios", "Refresh button clicked in Station Logs");
+                  }}
                   disabled={loadingRefresh}
                   className="bg-buttonPrimary hover:bg-blue-700 disabled:opacity-50 text-white font-semibold px-4 py-2 rounded-md flex items-center gap-2"
                 >

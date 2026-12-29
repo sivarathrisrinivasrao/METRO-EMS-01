@@ -28,6 +28,7 @@ import {
 import trainradiosService from "../services/trainradiosService";
 import encoderService from "../services/encoderService";
 import SettingsPanel from "./setting";
+import { handleAuditLog } from "../utlis/authUtils";
 
 // Static fallback device lists
 const staticDeviceLists = {
@@ -165,6 +166,7 @@ const DeviceSection = ({
               onClick={() => {
                 if (device) {
                   handleDeviceClick(device, title);
+                  handleAuditLog("Individual Station Device", `${deviceId}- ${title}`);
                 }
               }}
               className={`rounded-2xl shadow-xl flex flex-col items-center justify-center
@@ -986,7 +988,10 @@ const handleLogout = () => {
                     ))}
                   </select>
                   <button
-                    onClick={discoverDevices}
+                    onClick={() => {
+                      discoverDevices();
+                      handleAuditLog("Station Menu", "Station Devices Discover");
+                    }}
                     disabled={!selectedStation || isDiscovering}
                     className="bg-buttonPrimary hover:bg-blue-600 text-white px-4 py-2
                                                         rounded-md flex items-center gap-2 transition
@@ -1130,7 +1135,9 @@ const handleLogout = () => {
           </h2>
 
          <button 
-         onClick={() => handleDownloadLogs("NB")}
+         onClick={() =>{ handleDownloadLogs("NB");
+                    handleAuditLog("Individual Station Menu", "Download devices zip file of North Bound Logs");
+         }}
           disabled={loadingLogRefresh !== null}
          className="bg-buttonPrimary hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2">
             <Download size={18} />
@@ -1179,7 +1186,9 @@ const handleLogout = () => {
           </h2>
 
          <button 
-          onClick={() => handleDownloadLogs("SB")}
+          onClick={() =>{ handleDownloadLogs("SB");
+             handleAuditLog("Individual Station Menu", "Download devices zip file of South Bound Logs");
+          }}
            disabled={loadingLogRefresh !== null}
          className="bg-buttonPrimary hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center gap-2">
             <Download size={18} />

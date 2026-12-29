@@ -3,6 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import trainradiosService from "../services/trainradiosService";
 import SignalIconn from "./Configsingnal";
+import { handleAuditLog } from "../utlis/authUtils";
 
 const TroubleshootTrainRadios = () => {
   const navigate = useNavigate();
@@ -396,7 +397,8 @@ const discoveredDevices = navState?.state?.discoveredDevices;
         {step >= 2 && (
           <div className="flex justify-center mt-6">
             <button
-              onClick={() =>
+              onClick={() =>{
+                handleAuditLog("Train Radios link details", "Opened Logs");
                   navigate(`/device/train-radios/${location.state?.deviceId || "1"}`, {
                     state: {
                       activeTab: "Logs",
@@ -408,6 +410,7 @@ const discoveredDevices = navState?.state?.discoveredDevices;
                        discoveredDevices
                     },
                   })
+                }
                 }
               className="w-[220px] py-3 bg-buttonPrimary from-cyan-400 to-blue-600 hover:from-cyan-500 hover:to-blue-700
                           text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition transform hover:-translate-y-0.5"
