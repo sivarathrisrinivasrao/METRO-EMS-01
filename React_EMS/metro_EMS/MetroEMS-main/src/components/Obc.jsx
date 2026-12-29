@@ -91,6 +91,12 @@ const fileInputRef = useRef(null);
   const [selectedFilePatch, setSelectedFilePatch] = useState(null); 
   const [setPatchResponse, setSetPatchResponse] = useState(null);
   const [connectivityStatus, setConnectivityStatus] = useState([]);
+  const [showObcConfigModal, setShowObcConfigModal] = useState(false);
+  const [originalObcConfig, setOriginalObcConfig] = useState(null);
+  const [changedObcConfig, setChangedObcConfig] = useState({});
+  const [isObcChanged, setIsObcChanged] = useState(false);
+  const [obcApplyLoading, setObcApplyLoading] = useState(false);
+
 
   const [obcStats, setObcStats] = useState({
     Network: {
@@ -160,6 +166,8 @@ const [loadingBackup, setLoadingBackup] = useState(false);
 const [loadingLogBackupRefresh, setLoadingLogBackupRefresh] = useState(false);
         const [dowloadStatusPopup,setDowloadStatusPopup] = useState(false);
             const [downloadMessage, setDownloadMessage] = useState("");
+            const [isApplyConfirmed, setIsApplyConfirmed] = useState(false);
+
       
       useEffect(() => {
         if (location.state?.activeTab) {
@@ -562,8 +570,7 @@ const handleBackupLogs = async () => {
             : data.config;
   
         // if (!cancelled) {
-          setObcStats({
-            Network: {
+          const networkConfig = {
             carnumber: parsedConfig.carnumber ?? "N/A",
             encoderip: parsedConfig.encoderip ?? "N/A",
             ntpserverip: parsedConfig.ntpserverip ?? "N/A",
@@ -572,14 +579,24 @@ const handleBackupLogs = async () => {
             ftpusername: parsedConfig.ftpusername ?? "N/A",
             ftppassword: parsedConfig.ftppassword ?? "N/A",
             monitor: parsedConfig.monitor ?? "N/A",
-            obcnetgway:parsedConfig.obcnetgway ?? "N/A",
+            obcnetgway: parsedConfig.obcnetgway ?? "N/A",
             obcnetip: parsedConfig.obcnetip ?? "N/A",
             obcnetmask: parsedConfig.obcnetmask ?? "N/A",
-            },
+          };
+
+          // Store original configuration
+          setOriginalObcConfig(
+            JSON.parse(JSON.stringify(networkConfig))
+          );
+
+          // Store current configuration
+          setObcStats({
+            Network: networkConfig,
             System: {
               uptime: data.uptime ?? "N/A",
-            }
+            },
           });
+          
         // }
       } catch (err) {
       if (err.name !== "AbortError") {
@@ -651,8 +668,7 @@ const handleBackupLogs = async () => {
             : data.config;
   
         // if (!cancelled) {
-          setObcStats({
-            Network: {
+                const networkConfig = {
             carnumber: parsedConfig.carnumber ?? "N/A",
             encoderip: parsedConfig.encoderip ?? "N/A",
             ntpserverip: parsedConfig.ntpserverip ?? "N/A",
@@ -661,13 +677,22 @@ const handleBackupLogs = async () => {
             ftpusername: parsedConfig.ftpusername ?? "N/A",
             ftppassword: parsedConfig.ftppassword ?? "N/A",
             monitor: parsedConfig.monitor ?? "N/A",
-            obcnetgway:parsedConfig.obcnetgway ?? "N/A",
+            obcnetgway: parsedConfig.obcnetgway ?? "N/A",
             obcnetip: parsedConfig.obcnetip ?? "N/A",
             obcnetmask: parsedConfig.obcnetmask ?? "N/A",
-            },
+          };
+
+          // Store original configuration
+          setOriginalObcConfig(
+            JSON.parse(JSON.stringify(networkConfig))
+          );
+
+          // Store current configuration
+          setObcStats({
+            Network: networkConfig,
             System: {
               uptime: data.uptime ?? "N/A",
-            }
+            },
           });
         // }
       } catch (err) {
@@ -1391,16 +1416,131 @@ const handleFirmwareUpgrade = async (row, index) => {
   };
 
 
-  const handleObcConfigChange = (name, value) => {
+ const handleObcConfigChange = (name, value) => {
   setObcStats((prev) => ({
     ...prev,
     Network: {
       ...prev.Network,
-      [name]: value
-    }
+      [name]: value,
+    },
   }));
 
+  setChangedObcConfig((prev) => ({
+    ...prev,
+    [name]: value,
+  }));
+
+  setIsObcChanged(true);
 };
+
+const handleOpenObcConfigModal = () => {
+  if (Object.keys(changedObcConfig).length > 0) {
+    setShowObcConfigModal(true);
+  }
+};
+
+const handleResetObcConfiguration = () => {
+  setObcStats((prev) => ({
+    ...prev,
+    Network: {
+      ...originalObcConfig,
+    },
+  }));
+
+  setChangedObcConfig({});
+  setIsObcChanged(false);
+  setCanApply(false);
+
+  setShowObcConfigModal(false);
+};
+
+
+// const handleConfirmObcApply = async () => {
+//   const ip = location.state?.deviceInfo?.ip;
+
+//   if (!ip) {
+//     console.error("IP not found");
+//     return;
+//   }
+
+//   try {
+//     setObcApplyLoading(true);
+
+//     // Step 1: Save configuration
+//     await obcService.configSave(ip, obcStats.Network);
+
+//     // Step 2: Apply configuration
+//     const resp = await obcService.applyConfiguration(ip);
+
+//     console.log("Apply response:", resp);
+
+//      setShowObcConfigModal(false);
+//     // Update original configuration
+//     setOriginalObcConfig({
+//       ...obcStats.Network,
+//     });
+
+//     setChangedObcConfig({});
+//     setIsObcChanged(false);
+//     setCanApply(false);
+
+
+//   } catch (error) {
+//     console.error("OBC configuration apply failed:", error);
+//   } finally {
+//     setObcApplyLoading(false);
+//   }
+// };
+
+
+const handleConfirmObcApply = async () => {
+  const ip = location.state?.deviceInfo?.ip;
+
+  if (!ip) {
+    console.error("IP not found");
+    return;
+  }
+
+  try {
+    setObcApplyLoading(true);
+
+    // Step 1: Save configuration
+    await obcService.configSave(ip, obcStats.Network);
+
+    // Step 2: Trigger reboot
+    try {
+      const resp = await obcService.applyConfiguration(ip);
+      console.log("Apply response:", resp);
+    } catch (error) {
+      if (
+        error instanceof TypeError &&
+        error.message === "Failed to fetch"
+      ) {
+        console.warn("Connection interrupted during reboot.");
+      } else {
+        throw error;
+      }
+    }
+
+     alert("Configuration saved successfully!");
+    // Step 3: Update states
+    setOriginalObcConfig({ ...obcStats.Network });
+    setChangedObcConfig({});
+    setIsObcChanged(false);
+    setCanApply(false);
+    setIsApplyConfirmed(false);
+
+    // Step 4: Close popup
+    setShowObcConfigModal(false);
+
+  } catch (error) {
+    console.error("OBC configuration apply failed:", error);
+  } finally {
+    setObcApplyLoading(false);
+  }
+};
+
+
 
 
 const handleSaveConfiguration = async () => {
@@ -1842,24 +1982,177 @@ const handleDownloadObcBackupLogs = async () => {
 
                            <div className="flex justify-center gap-4 mt-4">
                           <div>
-                          <button type="button" 
+                          {/* <button type="button" 
                            className="bg-buttonSecondary from-cyan-400 to-blue-500 justify-end text-white font-semibold px-6 py-2 rounded-md shadow"
                           onClick={handleSaveConfiguration}
                           >
                             Save
+                          </button> */}
+
+                           <button
+                            type="button"
+                            className={`text-white font-semibold px-6 py-2 rounded-md shadow
+                              ${
+                                !isObcChanged
+                                  ? "bg-gray-400 opacity-50 cursor-not-allowed"
+                                  : "bg-blue-600 hover:bg-blue-700"
+                              }`}
+                            onClick={handleOpenObcConfigModal}
+                            disabled={!isObcChanged}
+                          >
+                            Review Changes
                           </button>
                           </div>
                           <div>
-                            <button type="button" 
+                            {/* <button type="button" 
                             className={`bg-buttonTertiary text-white font-semibold px-6 py-2 rounded-md shadow
                                         `}
                             onClick={handleApplyConfiguration}
                             disabled={!canApply}
                           >
                             Apply
-                          </button> 
+                          </button>  */}
                           </div>
                         </div>
+
+                        {showObcConfigModal && (
+                            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60">
+
+                              <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl w-[750px] max-h-[85vh] overflow-y-auto p-6 relative">
+
+                                {/* Close Button */}
+
+                                <button
+                                  type="button"
+                                  onClick={() => setShowObcConfigModal(false)}
+                                  className="absolute top-3 right-4 text-gray-500 hover:text-red-500 text-2xl font-bold"
+                                >
+                                  &times;
+                                </button>
+
+                                <h2 className="text-xl font-bold text-text text-center mb-6">
+                                  OBC Network Configuration Changes
+                                </h2>
+
+                                <div className="grid grid-cols-2 gap-4">
+
+                                  {/* Previous Values */}
+
+                                  <div className="border border-red-400 rounded-md p-4">
+
+                                    <h3 className="text-red-500 font-semibold mb-3">
+                                      Previous
+                                    </h3>
+
+                                    {Object.keys(changedObcConfig).map((key) => {
+
+                                      const previousValue = originalObcConfig?.[key];
+
+                                      return (
+                                        <div
+                                          key={key}
+                                          className="flex flex-col border-b border-gray-300 py-2"
+                                        >
+                                          <span className="text-text font-medium">
+                                            {key}
+                                          </span>
+
+                                          <span className="text-red-500 break-all">
+                                            {previousValue ?? "N/A"}
+                                          </span>
+                                        </div>
+                                      );
+                                    })}
+
+                                  </div>
+
+                                  {/* Modified Values */}
+
+                                  <div className="border border-green-400 rounded-md p-4">
+
+                                    <h3 className="text-green-500 font-semibold mb-3">
+                                      Modified
+                                    </h3>
+
+                                    {Object.keys(changedObcConfig).map((key) => {
+
+                                      const modifiedValue = changedObcConfig[key];
+
+                                      return (
+                                        <div
+                                          key={key}
+                                          className="flex flex-col border-b border-gray-300 py-2"
+                                        >
+                                          <span className="text-text font-medium">
+                                            {key}
+                                          </span>
+
+                                          <span className="text-green-500 break-all">
+                                            {modifiedValue ?? "N/A"}
+                                          </span>
+                                        </div>
+                                      );
+                                    })}
+
+                                  </div>
+
+                                </div>
+
+
+                                 <div className="flex items-center justify-center gap-2 mb-5 mt-[27px]">
+
+                                <input
+                                    type="checkbox"
+                                    id="confirmApply"
+                                    checked={isApplyConfirmed}
+                                    onChange={(e) => setIsApplyConfirmed(e.target.checked)}
+                                    className="w-4 h-4 accent-cyan-500 cursor-pointer mb-[15px]"
+                                />
+
+                                <label
+                                    htmlFor="confirmApply"
+                                    className="text-text text-sm cursor-pointer"
+                                >
+                                    You have unapplied changes. Would you like to apply the new configuration or revert to the previous settings?
+                                </label>
+
+                            </div>
+
+                                {/* Buttons */}
+
+                                <div className="flex justify-center gap-4 mt-8">
+
+                                  <button
+                                    type="button"
+                                      onClick={() => {
+                                        handleResetObcConfiguration();
+                                        setIsApplyConfirmed(false);
+                                      }}
+                                    disabled={obcApplyLoading}
+                                    className="bg-gray-500 hover:bg-gray-600 text-white px-6 py-2 rounded-md"
+                                  >
+                                    Reset
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    onClick={handleConfirmObcApply}
+                                    disabled={!isApplyConfirmed || obcApplyLoading}
+                                    className={`text-white px-6 py-2 rounded-md ${
+                                      !isApplyConfirmed || obcApplyLoading
+                                        ? "bg-gray-400 opacity-50 cursor-not-allowed"
+                                        : "bg-blue-600 hover:bg-blue-700"
+                                    }`}
+                                  >
+                                    {obcApplyLoading ? "Applying..." : "Apply"}
+                                  </button>
+
+                                </div>
+
+                              </div>
+                            </div>
+                          )}
+
                     </>
         )}
 

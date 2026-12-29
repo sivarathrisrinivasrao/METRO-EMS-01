@@ -196,6 +196,9 @@ const StationRadiosSummary = () => {
     const [loadingLogRefresh, setLoadingLogRefresh] = useState(false);
     const [dowloadStatusPopup,setDowloadStatusPopup] = useState(false);
         const [downloadMessage, setDownloadMessage] = useState("");
+  const [showConfigModal, setShowConfigModal] = useState(false);
+  const [originalConfig, setOriginalConfig] = useState(null);
+  const [isApplyConfirmed, setIsApplyConfirmed] = useState(false);
 
   const systemName = config?.systemName || deviceInfo?.systemName || "Unknown";
 
@@ -806,6 +809,7 @@ const StationRadiosSummary = () => {
         ...initialConfig,
         ...(cfg || {}),
       }));
+      setOriginalConfig(cfg);
     } catch (e) {
       console.error(e);
       setError("Configuration API failed");
@@ -1053,6 +1057,74 @@ const StationRadiosSummary = () => {
       [key]: value,
     }));
   };
+
+  const handleOpenConfigModal = () => {
+  if (!isChanged) return;
+
+  setShowConfigModal(true);
+};
+
+
+const handleResetConfiguration = () => {
+  setConfig((prev) => ({
+    ...prev,
+    config: {
+      ...originalConfig.config,
+    },
+  }));
+
+  setChangedConfig({});
+
+  setIsChanged(false);
+  setCanApply(false);
+
+  setShowConfigModal(false);
+};
+
+const handleConfirmSave = async () => {
+  try {
+    setLoading(true);
+
+    // Step 1: Save configuration
+    const saveResp = await apiService.updateDeviceConfiguration(
+      targetSessionId,
+      changedConfig
+    );
+
+    if (!(saveResp?.ok === true || saveResp?.status === 200)) {
+      throw new Error("Configuration save failed");
+    }
+
+    // Step 2: Commit configuration
+    const commitResp = await apiService.applyCommit(targetSessionId);
+
+    if (!commitResp) {
+      throw new Error("Configuration commit failed");
+    }
+
+    // Step 3: Apply configuration
+    const applyResp = await apiService.applyConfiguration(targetSessionId);
+
+    if (!applyResp) {
+      throw new Error("Configuration apply failed");
+    }
+     alert("Configuration saved successfully!");
+    setIsChanged(false);
+    setCanApply(false);
+    setChangedConfig({});
+    setShowConfigModal(false);
+
+    await delay(30000);
+
+    await fetchConfiguration();
+
+  } catch (error) {
+    console.error("Apply configuration failed:", error);
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   const getTxSelectedAntennas = (value) => {
     if (!value) return [];
@@ -1517,7 +1589,6 @@ const StationRadiosSummary = () => {
                       value={ddrsStatus}
                       onChange={(e) => setDdrsStatus(Number(e.target.value))}
                     >
-                      <option value="">Select Status</option>
 
                       {radioStatusOptions.map((opt) => (
                         <option key={opt.value} value={opt.value}>
@@ -1539,7 +1610,6 @@ const StationRadiosSummary = () => {
                         )
                       }
                     >
-                      <option value="">Select Data Stream</option>
 
                       {dataStreamsOptions.map((opt) => (
                         <option key={opt.value} value={opt.value}>
@@ -1692,10 +1762,10 @@ const StationRadiosSummary = () => {
                     </label>
                     <select
                       className="w-full bg-input text-text px-4 rounded-md text-md"
-                      value={config?.config?.bandwidth ?? ""}
+                      value={config?.config?.ATPCstatus ?? ""}
                       onChange={(e) =>
                         handleStationConfigChange(
-                          "bandwidth",
+                          "ATPCstatus",
                           e.target.value === "" ? null : e.target.value,
                         )
                       }
@@ -1762,7 +1832,7 @@ const StationRadiosSummary = () => {
 
             <div className="flex justify-center gap-4 mt-4">
               <div>
-                <button
+                {/* <button
                   type="button"
                   className={`text-white font-semibold px-6 py-2 rounded-md shadow
                   ${
@@ -1776,11 +1846,24 @@ const StationRadiosSummary = () => {
                   disabled={!isChanged || saveLoading}
                 >
                   {saveLoading ? "Saving..." : "Save"}
+                </button> */}
+                <button
+                  type="button"
+                  onClick={handleOpenConfigModal}
+                  disabled={!isChanged || loading}
+                className={`text-white font-semibold px-6 py-2 rounded-md shadow
+  ${
+    !isChanged
+      ? "bg-gray-400 opacity-50 cursor-not-allowed"
+      : "bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700"
+  }`}
+                >
+                  Review Changes
                 </button>
               </div>
 
               <div>
-                <button
+                {/* <button
                   type="button"
                   className={`text-white font-semibold px-6 py-2 rounded-md shadow
                   ${
@@ -1794,9 +1877,131 @@ const StationRadiosSummary = () => {
                   disabled={!canApply || loading}
                 >
                   {loading ? "Applying..." : "Apply"}
-                </button>
+                </button> */}
               </div>
             </div>
+            {showConfigModal && (
+  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60">
+
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl w-[750px] max-h-[85vh] overflow-y-auto p-6 relative">
+
+      {/* Close Button */}
+      <button
+        type="button"
+        onClick={() => setShowConfigModal(false)}
+        className="absolute top-3 right-4 text-gray-500 hover:text-red-500 text-2xl font-bold"
+      >
+        &times;
+      </button>
+
+      <h2 className="text-xl font-bold text-text text-center mb-6">
+        Configuration Changes
+      </h2>
+
+      <div className="grid grid-cols-2 gap-4">
+
+        {/* Previous Configuration */}
+        <div className="border border-red-400 rounded-md p-4">
+
+          <h3 className="text-red-500 font-semibold mb-3">
+            Previous
+          </h3>
+
+          {Object.keys(changedConfig).map((key) => (
+            <div
+              key={key}
+              className="flex flex-col border-b border-gray-300 py-2"
+            >
+              <span className="text-text font-medium">
+                {key}
+              </span>
+
+              <span className="text-text break-all">
+                {originalConfig?.config?.[key] ?? "N/A"}
+              </span>
+            </div>
+          ))}
+
+        </div>
+
+        {/* Modified Configuration */}
+        <div className="border border-green-400 rounded-md p-4">
+
+          <h3 className="text-green-500 font-semibold mb-3">
+            Modified
+          </h3>
+
+          {Object.keys(changedConfig).map((key) => (
+            <div
+              key={key}
+              className="flex flex-col border-b border-gray-300 py-2"
+            >
+              <span className="text-text font-medium">
+                {key}
+              </span>
+
+              <span className="text-green-500 break-all">
+                {changedConfig[key] ?? "N/A"}
+              </span>
+            </div>
+          ))}
+
+        </div>
+
+      </div>
+
+      <div className="flex items-center justify-center gap-2 mb-5 mt-[27px]">
+
+        <input
+            type="checkbox"
+            id="confirmApply"
+            checked={isApplyConfirmed}
+            onChange={(e) => setIsApplyConfirmed(e.target.checked)}
+            className="w-4 h-4 accent-cyan-500 cursor-pointer mb-[15px]"
+        />
+
+        <label
+            htmlFor="confirmApply"
+            className="text-text text-sm cursor-pointer"
+        >
+            You have unapplied changes. Would you like to apply the new configuration or revert to the previous settings?
+        </label>
+
+    </div>
+
+      {/* Buttons */}
+      <div className="flex justify-center gap-4 mt-8">
+
+        <button
+          type="button"
+          onClick={() => {
+            handleResetConfiguration();
+            setIsApplyConfirmed(false);
+          }}  
+          className="bg-gray-500 hover:bg-gray-600 text-white px-6 py-2 rounded-md"
+        >
+          Reset
+        </button>
+
+        <button
+          type="button"
+          onClick={handleConfirmSave}
+          disabled={!isApplyConfirmed || loading}
+          className={`text-white px-6 py-2 rounded-md ${
+            !isApplyConfirmed || loading
+              ? "bg-gray-400 opacity-50 cursor-not-allowed"
+              : "bg-blue-600 hover:bg-blue-700"
+          }`}
+        >
+          {loading ? "Applying..." : "Apply"}
+        </button>
+
+      </div>
+
+    </div>
+  </div>
+)}
+
           </>
         )}
 

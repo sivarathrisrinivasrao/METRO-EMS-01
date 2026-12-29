@@ -172,6 +172,7 @@ const deviceData = location.state?.deviceData;
     const [previousConfig, setPreviousConfig] = useState(null);
     const [showConfigModal, setShowConfigModal] = useState(false);
     const [isApplyConfirmed, setIsApplyConfirmed] = useState(false);
+     const [loading, setLoading] = useState(false);
  
   useEffect(() => {
     if (location.state?.activeTab) {
@@ -1059,7 +1060,8 @@ const handleSaveConfiguration = async () => {
 };
 
 const handleConfirmSave = async () => {
-    const ip = location.state?.deviceInfo?.ip;
+   setLoading(true);
+    const ip = location.state?.deviceInfo?.ip || selectedTranscoderIp;
 
     try {
         if (changedSections.quad) {
@@ -1087,9 +1089,13 @@ const handleConfirmSave = async () => {
         setCanApply(true);
 
         setShowConfigModal(false);
+        setIsApplyConfirmed(false);
+       alert("Configuration saved successfully!");
 
     } catch (error) {
         console.error("Save failed:", error);
+    }finally {
+      setLoading(false);
     }
 };
 
@@ -1654,7 +1660,7 @@ const handleCloseConfigModal = () => {
 
     {/* Confirmation Checkbox */}
 
-    <div className="flex items-center justify-center gap-2 mb-5">
+    <div className="flex items-center justify-center gap-2 mb-5 mt-[27px]">
 
         <input
             type="checkbox"
@@ -1686,11 +1692,14 @@ const handleCloseConfigModal = () => {
                 <button
                     type="button"
                     onClick={handleConfirmSave}
-                    disabled={!isApplyConfirmed}
-            className={`bg-buttonSecondary text-white px-6 py-2 rounded-md
-                ${!isApplyConfirmed ? 'opacity-50 cursor-not-allowed' : ''}`}
-                >
-                    Apply
+                   disabled={!isApplyConfirmed || loading}
+                    className={`text-white px-6 py-2 rounded-md ${
+                      !isApplyConfirmed || loading
+                        ? "bg-gray-400 opacity-50 cursor-not-allowed"
+                        : "bg-blue-600 hover:bg-blue-700"
+                    }`}
+                  >
+                    {loading ? "Applying..." : "Apply"}
                 </button>
 
             </div>
