@@ -245,7 +245,7 @@ useEffect(() => {
               // disabled={!syncSuccess}
               disabled={checkSyncResult?.sync}
               onClick={() => handleAuditLog("SyncicView", "Clicked Next")}
-              className={`mt-8 w-full bg-buttonSecondary
+              className={`mt-8 w-full bg-buttonPrimary
                           hover:from-cyan-500 hover:to-blue-600
                           text-white font-semibold py-3 rounded-xl
                           transition disabled:opacity-50 disabled:cursor-not-allowed`}

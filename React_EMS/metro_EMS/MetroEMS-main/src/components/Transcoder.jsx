@@ -1395,7 +1395,7 @@ const handleCloseConfigModal = () => {
                                 <input
                                     className="w-[185px] rounded-md bg-input text-text px-2 py-1"
                                     name="bitrate"
-                                    value={transcoderStats.Quad.bitrate/1000}
+                                    value={transcoderStats?.Quad?.bitrate/1000}
                                     onChange={(e) => handleQuadChange("bitrate", e.target.value)}
                                     required
                                 />
@@ -1406,7 +1406,7 @@ const handleCloseConfigModal = () => {
                                 <input
                                     className="w-[185px] rounded-md bg-input text-text px-2 py-1"
                                     name="profile"
-                                    value={transcoderStats.Quad.profile}
+                                    value={transcoderStats?.Quad?.profile}
                                     onChange={(e) => handleQuadChange("profile", e.target.value)}
                                     required
                                 />
@@ -1417,7 +1417,7 @@ const handleCloseConfigModal = () => {
                                 <input
                                     className="w-[185px] rounded-md bg-input text-text px-2 py-1"
                                     name="xpos"
-                                    value={transcoderStats.Quad.xpos}
+                                    value={transcoderStats?.Quad?.xpos}
                                    onChange={(e) => handleQuadChange("xpos", e.target.value)}
                                     required
                                 />
@@ -1428,7 +1428,7 @@ const handleCloseConfigModal = () => {
                                 <input
                                     className="w-[185px] rounded-md bg-input text-text px-2 py-1"
                                     name="ypos"
-                                    value={transcoderStats.Quad.ypos}
+                                    value={transcoderStats?.Quad?.ypos}
                                     onChange={(e) => handleQuadChange("ypos", e.target.value)}
                                     required
                                 />
@@ -1442,7 +1442,7 @@ const handleCloseConfigModal = () => {
                                 <label className="text-text w-24">Cam1URL</label>
                                 <input
                                     className="rounded-md bg-input text-text px-2 py-1 w-[500px]"
-                                    value={transcoderStats.RTSPURL["cam1.url"]}
+                                    value={transcoderStats?.RTSPURL["cam1.url"]}
                                    onChange={(e) => handleRTSPChange("cam1.url", e.target.value)}
                                     required
                                 />
@@ -1452,7 +1452,7 @@ const handleCloseConfigModal = () => {
                                 <label className="text-text w-24">Cam2URL</label>
                                 <input
                                     className="rounded-md bg-input text-text px-2 py-1 w-[500px]"
-                                    value={transcoderStats.RTSPURL["cam2.url"]}
+                                    value={transcoderStats?.RTSPURL["cam2.url"]}
                                     onChange={(e) => handleRTSPChange("cam2.url", e.target.value)}
                                     required
                                 />
@@ -1462,7 +1462,7 @@ const handleCloseConfigModal = () => {
                                 <label className="text-text w-24">Cam3URL</label>
                                 <input
                                     className="rounded-md bg-input text-text px-2 py-1 w-[500px]"
-                                    value={transcoderStats.RTSPURL["cam3.url"]}
+                                    value={transcoderStats?.RTSPURL["cam3.url"]}
                                     onChange={(e) => handleRTSPChange("cam3.url", e.target.value)}
                                     required
                                 />
@@ -1472,7 +1472,7 @@ const handleCloseConfigModal = () => {
                                 <label className="text-text w-24">Cam4URL</label>
                                 <input
                                     className="rounded-md bg-input text-text px-2 py-1 w-[500px]"
-                                    value={transcoderStats.RTSPURL["cam4.url"]}
+                                    value={transcoderStats?.RTSPURL["cam4.url"]}
                                    onChange={(e) => handleRTSPChange("cam4.url", e.target.value)}
                                     required
                                 />

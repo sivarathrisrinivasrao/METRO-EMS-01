@@ -866,7 +866,51 @@ const StationRadiosSummary = () => {
     { label: "Disable", value: 2 },
   ];
   const radioModeOptions = ["SU", "BSU"];
-  const countryOptions = ["EU", "JP", "CN", "US"];
+  const frequencyDomainOptions = [
+  { value: "1", label: "United States All (5.3 + 5.4 with DFS and 5.8 without DFS)" },
+  { value: "2", label: "United States Adhoc (5.8 without DFS only)" },
+  { value: "3", label: "United States 2.4 GHz" },
+  { value: "4", label: "World All" },
+  { value: "5", label: "World 4.9 GHz" },
+  { value: "6", label: "World 2.4 GHz" },
+  { value: "7", label: "World 2.3 GHz" },
+  { value: "8", label: "World 2.5 GHz" },
+  { value: "9", label: "Canada 5 GHz" },
+  { value: "10", label: "Russia 5 GHz" },
+  { value: "11", label: "Taiwan 5 GHz" },
+  { value: "12", label: "United States 5 GHz " },
+  { value: "13", label: "Canada 5.8 GHz" },
+  { value: "14", label: "Russia Frequency Convertor" },
+  { value: "15", label: "Japan 2.4 GHz" },
+  { value: "16", label: "Japan 4.9 GHz" },
+  { value: "17", label: "World 5.9 GHz" },
+  { value: "18", label: "United States 5.3 and 5.8 GHz" },
+  { value: "19", label: "India 5.8 GHz" },
+  { value: "20", label: "World 5.8 GHz" },
+  { value: "21", label: "Indonesia 5.7 GHz" },
+  { value: "22", label: "MiniPci Russia 6.4 GHz" },
+  { value: "23", label: "United States 5.2 and 5.8 GHz" },
+  { value: "24", label: "Egypt 5.8 GHz" },
+  { value: "25", label: "Thailand 2.4 GHz" },
+  { value: "26", label: "Thailand 5.2 GHz" },
+  { value: "27", label: "Thailand 5.6 GHz" },
+  { value: "28", label: "United States 4.9 and 5 GHz" },
+  { value: "29", label: "United States 5.3 and 5.4 GHz" },
+  { value: "30", label: "Malaysia 5.4 GHz" },
+  { value: "31", label: "Malaysia 5.8 GHz" },
+  { value: "32", label: "Afghanistan 5.8 GHz" },
+  { value: "33", label: "Canada 5.2 GHz" },
+  { value: "34", label: "Canada 5.3 and 5.4 GHz" },
+  { value: "35", label: "Singapore 5.4 GHz" },
+  { value: "36", label: "Singapore 5.8 GHz" },
+  { value: "37", label: "Nigeria 5.3 GHz" },
+  { value: "38", label: "Nigeria 5.4 GHz" },
+  { value: "39", label: "Nigeria 5.8 GHz" },
+  { value: "40", label: "Nigeria 5.3 and 5.8 GHz" },
+  { value: "41", label: "China 5.2 GHz" },
+  { value: "42", label: "China 5.8 GHz" },
+  { value: "43", label: "Bahrain 2.4 GHz" },
+];
   const preferredChannelsOptions = [-2, -1, 0, 1, 2];
   const operationalModeOptions = ["HT", "VHT"];
   const frequencyExtensionOptions = [
@@ -944,13 +988,13 @@ const StationRadiosSummary = () => {
     "161",
   ];
 
-  const [dataStream, setDataStream] = useState(1);
-  const [ddrsStatus, setDdrsStatus] = useState(1);
+  // const [dataStream, setDataStream] = useState(1);
+  // const [ddrsStatus, setDdrsStatus] = useState(1);
 
   const getDdrsOptions = () => {
-    if (dataStream === 1) return singleStOptions; // Single
-    if (dataStream === 2) return dualStOptions; // Dual
-    if (dataStream === 3) return autoStOptions; // Auto
+    if (config?.config?.dataStreams === "1") return singleStOptions; // Single
+    if (config?.config?.dataStreams === "2") return dualStOptions; // Dual
+    if (config?.config?.dataStreams === "3") return autoStOptions; // Auto
     return [];
   };
 
@@ -1400,9 +1444,9 @@ const handleConfirmSave = async () => {
                     >
                       <option value="">Canada 5.2 GHz</option>
 
-                      {countryOptions.map((opt) => (
-                        <option key={opt} value={opt}>
-                          {opt}
+                      {frequencyDomainOptions.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                          {opt.label}
                         </option>
                       ))}
                     </select>
@@ -1600,8 +1644,14 @@ const handleConfirmSave = async () => {
                     </label>
                     <select
                       className="w-full bg-input text-text px-4 rounded-md text-md"
-                      value={ddrsStatus}
-                      onChange={(e) => setDdrsStatus(Number(e.target.value))}
+                      value={config?.config?.DDRSstatus ?? ""}
+                       onChange={(e) =>
+                        handleStationConfigChange(
+                          "DDRSstatus",
+                          e.target.value === "" ? null : (e.target.value),
+                        )
+                      }
+                      // onChange={(e) => setDdrsStatus(Number(e.target.value))}
                     >
 
                       {radioStatusOptions.map((opt) => (
@@ -1617,23 +1667,25 @@ const handleConfirmSave = async () => {
                     </label>
                     <select
                       className="w-full bg-input text-text px-4 rounded-md text-md"
-                      value={dataStream ?? ""}
-                      onChange={(e) =>
-                        setDataStream(
-                          e.target.value === "" ? null : Number(e.target.value),
+                      value={config?.config?.dataStreams ?? ""}
+                       onChange={(e) =>
+                        handleStationConfigChange(
+                          "dataStreams",
+                          e.target.value === "" ? null : (e.target.value),
                         )
                       }
+                      
                     >
 
                       {dataStreamsOptions.map((opt) => (
-                        <option key={opt.value} value={opt.value}>
+                        <option key={opt.value} value={String(opt.value)}>
                           {opt.label}
                         </option>
                       ))}
                     </select>
                   </div>
 
-                   {ddrsStatus === 1 &&  <div>
+                   {config?.config?.DDRSstatus === "1" &&  <div>
 
                   {config?.config?.dataStreams === "1" && (
                     <div className="flex gap-1">
@@ -1715,7 +1767,7 @@ const handleConfirmSave = async () => {
                     </div>
                   )}
                   {config?.config?.dataStreams === "2" && (
-                    <div className="flex gap-1">
+                    <div className="flex gap-1 mt-[10px]">
                       <label className="w-full text-text mb-1 block">
                         DDRS Minimum Data Rate
                       </label>
