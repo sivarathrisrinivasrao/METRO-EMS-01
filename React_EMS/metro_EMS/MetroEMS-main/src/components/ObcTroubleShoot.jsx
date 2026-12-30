@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { useNavigate, useLocation, useParams } from "react-router-dom";
 import obcService from "../services/obcService";
+import { handleAuditLog } from "../utlis/authUtils";
 
 const TroubleshootObc = () => {
   const navigate = useNavigate();
@@ -258,7 +259,8 @@ const discoveredDevices = navState?.discoveredDevices;
               <div className="flex justify-center mt-6">
                 <button
                 type="button"
-                  onClick={() =>
+                  onClick={() =>{
+                    handleAuditLog("OBC check service", "Clicked on Logs");
                     navigate(`/device/obc/${navState?.ip}`, {
                       state: {
                         activeTab: "Logs",
@@ -267,6 +269,7 @@ const discoveredDevices = navState?.discoveredDevices;
                         discoveredDevices
                       }
                     })
+                  }
                   }
                   className="w-[220px] py-3 bg-buttonPrimary from-cyan-400 to-blue-600 hover:from-cyan-500 hover:to-blue-700
                             text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition transform hover:-translate-y-0.5"

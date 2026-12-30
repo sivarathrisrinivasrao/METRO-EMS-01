@@ -9,6 +9,7 @@ import {
   AlertCircle,
   CheckCircle,
 } from "lucide-react";
+import { handleAuditLog, hasAccess } from "../utlis/authUtils";
 
 const API_URL = "http://localhost:8002";
 
@@ -282,7 +283,9 @@ setSaveEnabled(true);
           </div>
 
           <button
-            onClick={onClose}
+            onClick={() => {onClose();
+               handleAuditLog("Settings popup", "Clicked on close button");
+            }}
             className="w-9 h-9 flex items-center justify-center rounded-lg text-text hover:bg-black/10 transition">
             <X size={21} />
           </button>
@@ -466,9 +469,11 @@ setSaveEnabled(true);
 
               {/* SAVE */}
               <button
-                onClick={handleSave}
+                onClick={() => {handleSave();
+                  handleAuditLog("Settings popup", "Clicked on save button");
+                }}
                 // disabled={saving || applying}
-                 disabled={!saveEnabled || saving || applying}
+                 disabled={!saveEnabled || saving || applying || !hasAccess()}
                 className="flex-1 flex items-center justify-center gap-2 bg-buttonSecondary hover:opacity-90 text-white font-semibold py-3 rounded-xl transition
                   disabled:opacity-50 disabled:cursor-not-allowed">
                 {saving ? (
@@ -486,9 +491,11 @@ setSaveEnabled(true);
 
               {/* APPLY */}
               <button
-                onClick={handleApply}
+                onClick={() => {handleApply();
+                  handleAuditLog("Settings popup", "Clicked on apply button");
+                }}
                 // disabled={applying || saving}
-                 disabled={!applyEnabled || applying || saving}
+                 disabled={!applyEnabled || applying || saving || !hasAccess()}
                 className="flex-1 flex items-center justify-center gap-2 bg-buttonPrimary hover:opacity-90 text-white font-semibold py-3 rounded-xl transition
                   disabled:opacity-50 disabled:cursor-not-allowed">
                 {applying ? (

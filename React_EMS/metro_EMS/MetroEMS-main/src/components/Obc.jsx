@@ -16,6 +16,7 @@ import {
 import TroubleshootObc from './ObcTroubleShoot';
 import SettingsPanel from './setting';
 import { FolderOpen } from "lucide-react";
+import { handleAuditLog, hasAccess } from "../utlis/authUtils";
 
 
 const tabs = [
@@ -91,6 +92,7 @@ const fileInputRef = useRef(null);
   const [selectedFilePatch, setSelectedFilePatch] = useState(null); 
   const [setPatchResponse, setSetPatchResponse] = useState(null);
   const [connectivityStatus, setConnectivityStatus] = useState([]);
+  const [ethInfoStatus,setEthInfoStatus] = useState([]);
   const [showObcConfigModal, setShowObcConfigModal] = useState(false);
   const [originalObcConfig, setOriginalObcConfig] = useState(null);
   const [changedObcConfig, setChangedObcConfig] = useState({});
@@ -1672,6 +1674,25 @@ const handleDownloadObcBackupLogs = async () => {
   fetchConnectivityStatus();
 }, [deviceIp,activeTab,selectedObcIp]);
 
+ useEffect(() => {
+  if (activeTab !== "Connectivity") return;
+  
+   const ip = deviceIp || selectedObcIp
+        if (!ip) return;
+  const fetchEthInfoStatus = async () => {
+    try {
+      const response = await obcService.getethInfoStatus(ip);
+      setEthInfoStatus(response?.data || []);
+
+    } catch (error) {
+      console.error("Failed to fetch connectivity:", error);
+      setEthInfoStatus([]);
+    }
+  };
+
+  fetchEthInfoStatus();
+}, [deviceIp,activeTab,selectedObcIp]);
+
 
 
     
@@ -1680,12 +1701,19 @@ const handleDownloadObcBackupLogs = async () => {
 
      <div className="flex justify-end p-4 fixed top-20 right-0 mr-4 mt-4 z-10">
                         <button
-                    onClick={() => setShowSettings(true)}
-                    className="w-10 h-10 rounded-xl
-                      flex items-center justify-center
-                      text-text hover:bg-black/10
-                      transition"
-                    title="Settings"
+                     disabled={!hasAccess()}
+                            onClick={() =>{ setShowSettings(true);
+                              handleAuditLog("Settings icon", "Clicked on settings icon");
+                            }}
+                            className={`w-10 h-10 rounded-xl
+                          flex items-center justify-center
+                          transition
+                          ${
+                            hasAccess()
+                              ? "text-text hover:bg-black/10 cursor-pointer"
+                              : "text-[rgb(4,4,4)] opacity-50 cursor-not-allowed"
+                          }`}
+                        title="Settings"
                   >
                     <SettingsIcon
                       size={35}
@@ -1782,7 +1810,9 @@ const handleDownloadObcBackupLogs = async () => {
               type='button'
                 key={tab.name}
                 disabled={isDisabled}
-                onClick={() => setActiveTab(tab.name)}
+                onClick={() =>{ setActiveTab(tab.name);
+                  handleAuditLog("Individual OBC page", `${tab.name}`);
+                }}
                 className={`flex items-center gap-2 px-6 py-3 font-semibold text-sm transition
                   ${activeTab === tab.name
                     ? 'text-text border-b-2 border-cyan-300'
@@ -1993,14 +2023,16 @@ const handleDownloadObcBackupLogs = async () => {
                             type="button"
                             className={`text-white font-semibold px-6 py-2 rounded-md shadow
                               ${
-                                !isObcChanged
-                                  ? "bg-gray-400 opacity-50 cursor-not-allowed"
-                                  : "bg-blue-600 hover:bg-blue-700"
+                                !isObcChanged || !hasAccess()
+                                  ? "bg-buttonSecondary opacity-50 cursor-not-allowed"
+                                  : "bg-buttonPrimary hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center gap-2"
                               }`}
-                            onClick={handleOpenObcConfigModal}
-                            disabled={!isObcChanged}
+                            onClick={() => {handleOpenObcConfigModal();
+                               handleAuditLog("OBC", "Clicked on Save Configuration");
+                            }}
+                            disabled={!isObcChanged || !hasAccess()}
                           >
-                            Review Changes
+                            Save
                           </button>
                           </div>
                           <div>
@@ -2024,7 +2056,9 @@ const handleDownloadObcBackupLogs = async () => {
 
                                 <button
                                   type="button"
-                                  onClick={() => setShowObcConfigModal(false)}
+                                  onClick={() =>{ setShowObcConfigModal(false);
+                                    handleAuditLog("OBC Config popup", "Clicked on close button");
+                                  }}
                                   className="absolute top-3 right-4 text-gray-500 hover:text-red-500 text-2xl font-bold"
                                 >
                                   &times;
@@ -2127,8 +2161,9 @@ const handleDownloadObcBackupLogs = async () => {
                                       onClick={() => {
                                         handleResetObcConfiguration();
                                         setIsApplyConfirmed(false);
+                                         handleAuditLog("OBC configuration", "Clicked Reset");
                                       }}
-                                    disabled={obcApplyLoading}
+                                    disabled={obcApplyLoading || !hasAccess()}
                                     className="bg-gray-500 hover:bg-gray-600 text-white px-6 py-2 rounded-md"
                                   >
                                     Reset
@@ -2136,12 +2171,14 @@ const handleDownloadObcBackupLogs = async () => {
 
                                   <button
                                     type="button"
-                                    onClick={handleConfirmObcApply}
-                                    disabled={!isApplyConfirmed || obcApplyLoading}
+                                    onClick={() => {handleConfirmObcApply();
+                                      handleAuditLog("OBC configuration", "Applied Configuration");
+                                    }}
+                                    disabled={!isApplyConfirmed || obcApplyLoading || !hasAccess()}
                                     className={`text-white px-6 py-2 rounded-md ${
-                                      !isApplyConfirmed || obcApplyLoading
-                                        ? "bg-gray-400 opacity-50 cursor-not-allowed"
-                                        : "bg-blue-600 hover:bg-blue-700"
+                                      !isApplyConfirmed || obcApplyLoading || !hasAccess()
+                                        ? "bg-buttonSecondary opacity-50 cursor-not-allowed"
+                                        : "bg-buttonPrimary hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center gap-2"
                                     }`}
                                   >
                                     {obcApplyLoading ? "Applying..." : "Apply"}
@@ -2159,8 +2196,8 @@ const handleDownloadObcBackupLogs = async () => {
         {activeTab === "Connectivity" && (
           <>
               <div>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-                <div className="bg-buttonPrimary rounded-xl p-6 flex flex-col items-start relative">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-4">
+                {/* <div className="bg-buttonPrimary rounded-xl p-6 flex flex-col items-start relative">
                   <div className="text-text text-sm mb-2">TX Rate</div>
                   <div className="text-2xl font-bold text-text">{obcMonitoring.tx}</div>
                   {isBackendConnected && sessionId && (
@@ -2173,11 +2210,11 @@ const handleDownloadObcBackupLogs = async () => {
                   {isBackendConnected && sessionId && (
                     <div className="absolute top-2 right-2 w-2 h-2 bg-green-400 rounded-full animate-pulse" title="Live Data" />
                   )}
-                </div>
+                </div> */}
 
-                <div className="bg-buttonPrimary rounded-xl p-6 flex flex-col items-start relative">
-                  <div className="text-text text-sm mb-2">Latency</div>
-                  <div className="text-2xl font-bold text-text">{obcMonitoring.rx}</div>
+                <div className="bg-buttonPrimary rounded-xl px-3 py-3  flex flex-col items-start relative w-[180px] h-[80px]">
+                  <div className="text-text text-sm mb-1">Latency</div>
+                  <div className="text-xl font-bold text-text">{obcMonitoring.rx}</div>
                   {isBackendConnected && sessionId && (
                     <div className="absolute top-2 right-2 w-2 h-2 bg-green-400 rounded-full animate-pulse" title="Live Data" />
                   )}
@@ -2197,13 +2234,13 @@ const handleDownloadObcBackupLogs = async () => {
                   return (
                     <div
                       key={item.name}
-                      className="bg-buttonPrimary rounded-xl p-6 flex flex-col items-start relative"
+                      className="bg-buttonPrimary rounded-xl px-3 py-3 flex flex-col items-start relative w-[180px] h-[80px]"
                     >
                       <div className="text-text text-sm mb-2">
                         {item.label}
                       </div>
 
-                      <div className={`text-2xl font-bold ${
+                      <div className={`text-1xl font-bold ${
                         isConnected ? "text-green-500" : "text-red-500"
                       }`}>
                         {isConnected ? "Connected" : "Not Connected"}
@@ -2219,6 +2256,56 @@ const handleDownloadObcBackupLogs = async () => {
                   );
                 })}
               </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+  {ethInfoStatus?.map((eth, index) => (
+    <div
+      key={eth.index}
+      className="bg-buttonPrimary rounded-xl p-4"
+    >
+      {/* <h3 className="text-lg font-semibold text-text mb-2">
+        Ethernet {index + 1}
+      </h3> */}
+
+      <div className="space-y-3">
+
+        {[
+          ["Name", eth.name],
+          // ["Status", eth.status],
+          ["MAC Address", eth.mac],
+          ["IP Address", eth.ipv4?.join(", ")],
+          // ["IPv6 Address", eth.ipv6?.join(", ")],
+          ["Netmask", eth.subnet_mask?.join(", ")],
+          ["Gateway", eth.gateway],
+          // ["MTU", eth.mtu],
+          // ["Speed", eth.speed === "-1" ? "N/A" : `${eth.speed} Mbps`],
+          // ["Duplex", eth.duplex],
+          // ["Carrier", eth.carrier],
+        ].map(([label, value]) => (
+          <div
+            key={label}
+            className="flex justify-between items-center gap-3 text-sm"
+          >
+            <span className="text-text opacity-70">
+              {label}
+            </span>
+
+            <span className="text-text font-semibold text-right break-all">
+              {value === undefined || value === null || value === ""
+                ? "--"
+                : value}
+            </span>
+          </div>
+        ))}
+
+      </div>
+    </div>
+  ))}
+
+</div>
+
+
 
               {/* Network Performance Charts */}
           <div className="bg-buttonPrimary rounded-xl p-6 mt-4">
@@ -2254,7 +2341,8 @@ const handleDownloadObcBackupLogs = async () => {
               <div className='flex justify-center mt-6'>
               <button
             type="button"
-            onClick={() =>
+            onClick={() =>{
+              handleAuditLog("OBC", "Clicked on Troubleshoot");
               navigate("/obc/troubleshoot", {
                 state: {
                   activeTab: "Connectivity",
@@ -2265,6 +2353,7 @@ const handleDownloadObcBackupLogs = async () => {
                 },
                 
               })
+            }
             }
             className="bg-buttonPrimary from-cyan-400 to-blue-500
                       text-white font-semibold px-6 py-2 rounded-md shadow"
@@ -2314,16 +2403,34 @@ const handleDownloadObcBackupLogs = async () => {
                           <div className="flex space-x-2 mb-3">
                             <button
                               type="button"
-                              className="bg-buttonPrimary  text-white px-3 py-2 rounded flex items-center"
-                              onClick={handleAttachClick}
+                               disabled={!hasAccess()}
+                               className={`bg-buttonPrimary text-white px-3 py-2 rounded flex items-center
+                                ${
+                                  !hasAccess()
+                                    ? "opacity-50 cursor-not-allowed"
+                                    : "hover:bg-blue-600"
+                                }`}
+                              onClick={() => {
+                                handleAttachClick();
+                                handleAuditLog("OBC", "Clicked on Attach File");
+                              }}
                             >
                               <i className="fa-solid fa-paperclip text-[rgb(219 234 254)] text-lg"></i>
                             </button>
 
                             <button
                               type="button"
-                              className="bg-buttonPrimary text-white px-3 py-2 rounded flex items-center"
-                              onClick={handleUploadClick}
+                               disabled={!hasAccess()}
+                                className={`bg-buttonPrimary text-white px-3 py-2 rounded flex items-center
+                                  ${
+                                    !hasAccess()
+                                      ? "opacity-50 cursor-not-allowed"
+                                      : "hover:bg-blue-600"
+                                  }`}
+                                onClick={() => {
+                                  handleUploadClick();
+                                  handleAuditLog("OBC", "Clicked on Upload File");
+                                }}
                             >
                               <i className="fa-solid fa-upload text-[rgb(219 234 254)] text-lg"></i> 
                             </button>
@@ -2389,8 +2496,16 @@ const handleDownloadObcBackupLogs = async () => {
                                 <td className="px-6 py-4 text-center">
                                   {row.status === FIRMWARE_STATUS.DOWNLOAD && (
                                     <button
-                                      onClick={() => handlePushFirmware(row.filename, i)}
-                                      className="px-4 py-1.5 rounded-full text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700"
+                                      type="button"
+                                      disabled={!hasAccess()}
+                                      onClick={() =>{ handlePushFirmware(row.filename, i);
+                                        handleAuditLog("Firmware", `Download Firmware: ${row.filename}`);
+                                      }}
+                                       className={`px-4 py-1.5 rounded-full text-sm font-semibold text-white ${
+                                            !hasAccess()
+                                              ? "bg-buttonSecondary opacity-50 cursor-not-allowed"
+                                              : "bg-blue-600 hover:bg-blue-700"
+                                          }`}
                                     >
                                       Download
                                     </button>
@@ -2404,10 +2519,12 @@ const handleDownloadObcBackupLogs = async () => {
 
                                   {row.status === FIRMWARE_STATUS.READY && isNewDevice && (
                                     <button
-                                      disabled={!isSelected || isBusy || row.status === FIRMWARE_STATUS.CURRENT}
-                                      onClick={() => handlePush(row, i)}
+                                      disabled={!isSelected || isBusy || row.status === FIRMWARE_STATUS.CURRENT || !hasAccess()}
+                                      onClick={() =>{ handlePush(row, i);
+                                        handleAuditLog("Firmware", `Firmware push button clicked`);
+                                      }}
                                       className={`px-4 py-1.5 rounded-full text-sm font-semibold text-white ${
-                                        isSelected && !isBusy
+                                        isSelected && !isBusy || !hasAccess()
                                           ? "bg-blue-600 hover:bg-blue-700"
                                           : "bg-gray-500 cursor-not-allowed"
                                       }`}
@@ -2418,10 +2535,12 @@ const handleDownloadObcBackupLogs = async () => {
 
                                   {row.status === FIRMWARE_STATUS.READY && !isNewDevice && (
                                     <button
-                                      disabled={!isSelected || isBusy}
-                                      onClick={() => handleFirmwareUpgrade(row, i)}
+                                      disabled={!isSelected || isBusy || !hasAccess()} 
+                                      onClick={() =>{ handleFirmwareUpgrade(row, i);
+                                        handleAuditLog("Firmware", `Firmware upgrade button clicked`);
+                                      }}
                                       className={`px-4 py-1.5 rounded-full text-sm font-semibold text-white ${
-                                        isSelected && !isBusy
+                                        isSelected && !isBusy || !hasAccess()
                                           ? "bg-blue-600 hover:bg-blue-700"
                                           : "bg-gray-500 cursor-not-allowed"
                                       }`}
@@ -2468,10 +2587,12 @@ const handleDownloadObcBackupLogs = async () => {
                                        Pushed
                                     </span>
                                      <button
-                                      disabled={!isSelected || isBusy}
-                                      onClick={() => handleFirmwareUpgrade(row, i)}
+                                      disabled={!isSelected || isBusy || !hasAccess()}
+                                      onClick={() =>{ handleFirmwareUpgrade(row, i);
+                                        handleAuditLog("Firmware", `Firmware Pushed button clicked`);
+                                      }}
                                       className={`px-4 py-1.5 rounded-full text-sm font-semibold text-white ${
-                                        isSelected && !isBusy
+                                        isSelected && !isBusy || !hasAccess()
                                           ? "bg-blue-600 hover:bg-blue-700"
                                           : "bg-gray-500 cursor-not-allowed"
                                       }`}
@@ -2487,10 +2608,12 @@ const handleDownloadObcBackupLogs = async () => {
                                       Current
                                     </span>
                                      <button
-                                      disabled={!isSelected || isBusy}
-                                      onClick={() => handleFirmwareUpgrade(row, i)}
+                                      disabled={!isSelected || isBusy || !hasAccess()}
+                                      onClick={() =>{ handleFirmwareUpgrade(row, i);
+                                        handleAuditLog("Firmware", `Firmware retry button clicked`);
+                                      }}
                                       className={`px-4 py-1.5 rounded-full text-sm font-semibold text-white ${
-                                        isSelected && !isBusy
+                                        isSelected && !isBusy || !hasAccess()
                                           ? "bg-blue-600 hover:bg-blue-700"
                                           : "bg-gray-500 cursor-not-allowed"
                                       }`}
@@ -2506,10 +2629,12 @@ const handleDownloadObcBackupLogs = async () => {
                                       Upgraded
                                     </span>
                                      <button
-                                      disabled={!isSelected || isBusy}
-                                      onClick={() => handleFirmwareUpgrade(row, i)}
+                                      disabled={!isSelected || isBusy || !hasAccess()}
+                                      onClick={() =>{ handleFirmwareUpgrade(row, i);
+                                          handleAuditLog("Firmware", `Firmware retry button clicked`);
+                                      }}
                                       className={`px-4 py-1.5 rounded-full text-sm font-semibold text-white ${
-                                        isSelected && !isBusy
+                                        isSelected && !isBusy || !hasAccess()
                                           ? "bg-blue-600 hover:bg-blue-700"
                                           : "bg-gray-500 cursor-not-allowed"
                                       }`}
@@ -2525,10 +2650,12 @@ const handleDownloadObcBackupLogs = async () => {
                                       Failed
                                     </span>
                                      <button
-                                      disabled={!isSelected || isBusy}
-                                      onClick={() => handleFirmwareUpgrade(row, i)}
+                                      disabled={!isSelected || isBusy || !hasAccess()}
+                                      onClick={() =>{ handleFirmwareUpgrade(row, i);
+                                        handleAuditLog("Firmware", `Firmware retry button clicked`);
+                                      }}
                                       className={`px-4 py-1.5 rounded-full text-sm font-semibold text-white ${
-                                        isSelected && !isBusy
+                                        isSelected && !isBusy || !hasAccess()
                                           ? "bg-blue-600 hover:bg-blue-700"
                                           : "bg-gray-500 cursor-not-allowed"
                                       }`}
@@ -2597,7 +2724,9 @@ const handleDownloadObcBackupLogs = async () => {
               <div className="text-text text-lg font-semibold">System Logs</div>
               <div className="flex gap-2">
                <button
-                onClick={handleCurrentLogs}
+                onClick={() => {handleCurrentLogs();
+                  handleAuditLog("OBC", "Refresh button of current OBC Logs clicked");
+                }}
                 disabled={loadingCurrent}
                 className="bg-buttonPrimary hover:bg-blue-700 disabled:opacity-50 text-white font-semibold px-4 py-2 rounded-md flex items-center gap-2"
               >
@@ -2610,14 +2739,18 @@ const handleDownloadObcBackupLogs = async () => {
               </button>
 
                  <button 
-                  onClick={handleDownloadObcCurrentLogs}
+                  onClick={() => {handleDownloadObcCurrentLogs();
+                     handleAuditLog("OBC", "Download currentlogs button clicked");
+                  }}
                    disabled={loadingLogRefresh}
                    title="Download OBC Current Logs"
                     className="bg-buttonPrimary hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center gap-2">
                        {loadingLogRefresh ? <Loader size={18} className="animate-spin" /> : <Download size={18} />}
                     </button>
                <button
-                onClick={handleBackupLogs}
+                onClick={() => {handleBackupLogs();
+                   handleAuditLog("OBC", "Refresh button of Backup OBC Logs clicked");
+                }}
                 disabled={loadingBackup}
                 className="bg-buttonPrimary hover:bg-blue-700 disabled:opacity-50 text-white font-semibold px-4 py-2 rounded-md flex items-center gap-2"
               >
@@ -2629,7 +2762,9 @@ const handleDownloadObcBackupLogs = async () => {
                 Backup Logs
               </button>
                <button 
-                  onClick={handleDownloadObcBackupLogs}
+                  onClick={() => {handleDownloadObcBackupLogs();
+                    handleAuditLog("OBC", "Download backuplogs button clicked");
+                  }}
                    disabled={loadingLogBackupRefresh}
                    title="Download OBC Backup Logs"
                     className="bg-buttonPrimary hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center gap-2">

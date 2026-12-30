@@ -1208,12 +1208,19 @@ const handleCloseConfigModal = () => {
     <>
       <div className="flex justify-end p-4 fixed top-20 right-0 mr-4 mt-4 z-10">
             <button
-        onClick={() => setShowSettings(true)}
-        className="w-10 h-10 rounded-xl
-          flex items-center justify-center
-          text-text hover:bg-black/10
-          transition"
-        title="Settings"
+         disabled={!hasAccess()}
+                onClick={() =>{ setShowSettings(true);
+                  handleAuditLog("Settings icon", "Clicked on settings icon");
+                }}
+                className={`w-10 h-10 rounded-xl
+              flex items-center justify-center
+              transition
+              ${
+                hasAccess()
+                  ? "text-text hover:bg-black/10 cursor-pointer"
+                  : "text-[rgb(4,4,4)] opacity-50 cursor-not-allowed"
+              }`}
+            title="Settings"
       >
         <SettingsIcon
           size={35}

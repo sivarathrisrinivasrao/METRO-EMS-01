@@ -34,6 +34,7 @@ import SignalIconn from "./signalIcon";
 import transcoderService from "../services/transcoderService";
 import encoderService from "../services/encoderService";
 import SettingsPanel from "./setting";
+import { handleAuditLog, hasAccess } from "../utlis/authUtils";
 
 const tabs = [
   { name: "Connectivity", icon: <Activity size={18} /> },
@@ -1200,12 +1201,19 @@ const handleFirmwareUpgrade = async (row, index) => {
 
       <div className="flex justify-end p-4 fixed top-20 right-0 mr-4 mt-4 z-10">
             <button
-        onClick={() => setShowSettings(true)}
-        className="w-10 h-10 rounded-xl
-          flex items-center justify-center
-          text-text hover:bg-black/10
-          transition"
-        title="Settings"
+            disabled={!hasAccess()}
+                   onClick={() =>{ setShowSettings(true);
+                     handleAuditLog("Settings icon", "Clicked on settings icon");
+                   }}
+                   className={`w-10 h-10 rounded-xl
+                 flex items-center justify-center
+                 transition
+                 ${
+                   hasAccess()
+                     ? "text-text hover:bg-black/10 cursor-pointer"
+                     : "text-[rgb(4,4,4)] opacity-50 cursor-not-allowed"
+                 }`}
+               title="Settings"
       >
         <SettingsIcon
           size={35}
@@ -1305,7 +1313,9 @@ const handleFirmwareUpgrade = async (row, index) => {
           {tabs.map((tab) => (
             <button
               key={tab.name}
-              onClick={() => setActiveTab(tab.name)}
+              onClick={() =>{ setActiveTab(tab.name);
+                handleAuditLog("Individual Encoder page", `${tab.name}`);
+              }}
               className={`flex items-center gap-2 px-6 py-3 font-semibold text-sm transition
                 ${
                   activeTab === tab.name
@@ -1378,10 +1388,19 @@ const handleFirmwareUpgrade = async (row, index) => {
                       {/* Download Button */}
                       <button
                         type="button"
-                        onClick={handleConfigDownload}
-                        className="flex items-center gap-2 w-32 h-10 bg-buttonSecondary from-cyan-400 to-blue-500 
-                                                    text-white font-semibold px-4 py-2 rounded-md shadow 
-                                                    hover:scale-105 transition"
+                          disabled={!hasAccess()}
+                        onClick={() => {handleConfigDownload();
+                           handleAuditLog("Encoder", "Clicked on backup button");
+                        }}
+                        // className="flex items-center gap-2 w-32 h-10 bg-buttonSecondary from-cyan-400 to-blue-500 
+                        //                             text-white font-semibold px-4 py-2 rounded-md shadow 
+                        //                             hover:scale-105 transition"
+                        className={`text-white font-semibold px-6 py-2 rounded-md shadow
+                                  ${
+                                    !hasAccess()
+                                      ? "bg-buttonSecondary opacity-50 cursor-not-allowed"
+                                      : "bg-buttonPrimary hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center gap-2"
+                                  }`}
                       >
                         <Download size={18} />
                         Backup
@@ -1403,6 +1422,7 @@ const handleFirmwareUpgrade = async (row, index) => {
                           )}
 
                           <button
+
                             type="button"
                             onClick={() => document.getElementById("configFile").click()}
                             className="bg-buttonPrimary text-white px-4 py-2 rounded-md"
@@ -1410,11 +1430,20 @@ const handleFirmwareUpgrade = async (row, index) => {
                             <Paperclip size={18} />
                           </button>
                            <button
+                             disabled={!hasAccess()}
                         type="button"
-                        onClick={handleConfigUpload}
-                        className="flex items-center gap-2 bg-buttonTertiary from-green-400 to-emerald-500 
-                                                    text-white font-semibold px-4 py-2 rounded-md shadow 
-                                                    hover:scale-105 transition"
+                        onClick={() => {handleConfigUpload();
+                          handleAuditLog("Encoder", "Clicked on restore button");
+                        }}
+                        // className="flex items-center gap-2 bg-buttonTertiary from-green-400 to-emerald-500 
+                        //                             text-white font-semibold px-4 py-2 rounded-md shadow 
+                        //                             hover:scale-105 transition"
+                        className={`text-white font-semibold px-6 py-2 rounded-md shadow
+                          ${
+                              !hasAccess()
+                              ? "bg-buttonSecondary opacity-50 cursor-not-allowed"
+                              : "bg-buttonPrimary hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center gap-2"
+                          }`}
                       >
                         <Upload size={18} />
                         Restore
@@ -1701,10 +1730,17 @@ const handleFirmwareUpgrade = async (row, index) => {
                                 <td className="p-3 text-center">
                                   {row.status === "download" && (
                                     <button
-                                      onClick={() =>
-                                        handlePushFirmware(row.filename, index)
-                                      }
-                                      className="px-4 py-1.5 rounded-full text-sm font-semibold text-white bg-blue-600"
+                                     type="button"
+                                     disabled={!hasAccess()}
+                                      onClick={() =>{
+                                        handlePushFirmware(row.filename, index);
+                                        handleAuditLog("Firmware", `Download Firmware: ${row.filename}`);
+                                      }}
+                                       className={`px-4 py-1.5 rounded-full text-sm font-semibold text-white ${
+                                                !hasAccess()
+                                                  ? "bg-buttonSecondary opacity-50 cursor-not-allowed"
+                                                  : "bg-blue-600 hover:bg-blue-700"
+                                              }`}
                                     >
                                       Download
                                     </button>
@@ -1719,15 +1755,18 @@ const handleFirmwareUpgrade = async (row, index) => {
                                   {row.status === "upgrade" && (
                                     <button
                                       disabled={
+                                         !hasAccess() ||
                                         !selectedRows.some(
                                           (r) => r.filename === row.filename,
                                         )
                                       }
-                                      onClick={() =>
+                                      onClick={() =>{
                                         handleFirmwareUpgrade(row, index)
-                                      }
+                                        handleAuditLog("Firmware", `Firmware upgrade button clicked`);
+                                      }}
                                       className={`px-4 py-1.5 rounded-full text-sm font-semibold transition
                                     ${
+                                        !hasAccess() ||
                                       selectedRows.some(
                                         (r) => r.filename === row.filename,
                                       )
@@ -1763,12 +1802,17 @@ const handleFirmwareUpgrade = async (row, index) => {
                                       Current
                                     </span>
                                        <button
-                                      onClick={() =>
+                                        disabled={!hasAccess() ||  !selectedRows.some(
+                                          (r) => r.filename === row.filename,
+                                        )}
+                                      onClick={() =>{
                                         handleFirmwareUpgrade(row, index)
-                                      }
+                                        handleAuditLog("Firmware", `Firmware retry button clicked`);
+                                      }}
                                       
                                       className={`px-4 py-1.5 rounded-full text-sm font-semibold transition
                                     ${
+                                        !hasAccess() ||
                                       selectedRows.some(
                                         (r) => r.filename === row.filename,
                                       )
@@ -1836,14 +1880,18 @@ const handleFirmwareUpgrade = async (row, index) => {
               <div className="text-text text-lg font-semibold">System Logs</div>
               <div className="flex gap-2">
                <button 
-                 onClick={handleDownloadEncoderLogs}
+                 onClick={() => {handleDownloadEncoderLogs();
+                    handleAuditLog("Encoder", "Download logs button clicked");
+                 }}
                    disabled={loadingLogRefresh}
                   className="bg-buttonPrimary hover:bg-blue-600 text-white px-4 py-2 rounded-md flex items-center gap-2">
                     <Download size={18} />
                    {loadingLogRefresh ? "Downloading..." : "Download Logs"}
                   </button>
                 <button
-                  onClick={fetchLogs}
+                  onClick={() => {fetchLogs();
+                    handleAuditLog("Encoder", "Refresh button clicked in Encoder Logs");
+                  }}
                   disabled={loadingRefresh}
                   className="bg-buttonPrimary hover:bg-blue-700 disabled:opacity-50 text-white font-semibold px-4 py-2 rounded-md flex items-center gap-2"
                 >

@@ -15,6 +15,7 @@ import {
 } from 'recharts';
 import ioboxcontrollerservice from '../services/ioboxcontrollerService';
 import SettingsPanel from './setting';
+import { handleAuditLog, hasAccess } from '../utlis/authUtils';
 
 const tabs = [
   { name: 'Configuration', icon: <Settings size={18} /> },
@@ -470,18 +471,38 @@ const IoBoxControllerSummary =()=>{
     .join(" ");
 };
 
+
+    const handleSetCart = async (ipAddress, cart) => {
+      if (!ipAddress || !cart || !cart.trim()) {
+          console.error("IP Address and Cab Number are required");
+          return;
+        }
+      try {
+        await ioboxcontrollerservice.setIoboxCart(ipAddress,cart);
+      } catch (err) {
+        console.error("Audit log failed:", err);
+      }
+    };
+
       
     return(
       <>
 
        <div className="flex justify-end p-4 fixed top-20 right-0 mr-4 mt-4 z-10">
                           <button
-                      onClick={() => setShowSettings(true)}
-                      className="w-10 h-10 rounded-xl
-                        flex items-center justify-center
-                        text-text hover:bg-black/10
-                        transition"
-                      title="Settings"
+                       disabled={!hasAccess()}
+                              onClick={() =>{ setShowSettings(true);
+                                handleAuditLog("Settings icon", "Clicked on settings icon");
+                              }}
+                              className={`w-10 h-10 rounded-xl
+                            flex items-center justify-center
+                            transition
+                            ${
+                              hasAccess()
+                                ? "text-text hover:bg-black/10 cursor-pointer"
+                                : "text-[rgb(4,4,4)] opacity-50 cursor-not-allowed"
+                            }`}
+                          title="Settings"
                     >
                       <SettingsIcon
                         size={35}
@@ -585,7 +606,9 @@ const IoBoxControllerSummary =()=>{
           {tabs.map(tab => (
             <button
               key={tab.name}
-              onClick={() => setActiveTab(tab.name)}
+              onClick={() =>{ setActiveTab(tab.name);
+                handleAuditLog("Individual IO BOX page", `${tab.name}`);
+              }}
               className={`flex items-center gap-2 px-6 py-3 font-semibold text-sm transition
                 ${activeTab === tab.name
                   ? 'text-text border-b-2 border-cyan-300'
@@ -606,15 +629,26 @@ const IoBoxControllerSummary =()=>{
                                      <label className="block text-text text-lg font-semibold mb-2">
                                             Cab:
                                           </label>
-                                                <input
-                                                 value={trainId}
-                                            className="rounded-md bg-input text-text px-2 py-1 border-none
-                                                                            focus:ring-2 focus:ring-cyan-400 w-[100px]"
-                                            placeholder=""
+                                        <input
+                                          value={cart}
+                                          type="text"
+                                          onChange={(e) => setCart(e.target.value)}
+                                          className="rounded-md bg-input text-text px-2 py-1 border-none focus:ring-2 focus:ring-cyan-400 w-[100px]"
+                                          placeholder="Enter Cab Number"
                                         />
                                     <button
-                                    type='button'
-                                        className="px-4 py-1.5 rounded-full text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700"
+                                      type='button'
+                                      disabled={!hasAccess()}
+                                      onClick={() => {
+                                        handleSetCart(ipAddress,cart)
+                                        handleAuditLog("IO BOX", "Clicked on modify button");
+                                      }}
+                                      className={`text-white font-semibold px-6 py-2 rounded-md shadow
+                                        ${
+                                          !hasAccess()
+                                            ? "bg-buttonSecondary opacity-50 cursor-not-allowed"
+                                            : "bg-buttonPrimary hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center gap-2"
+                                        }`}
                                       >
                                         Modify
                                       </button>

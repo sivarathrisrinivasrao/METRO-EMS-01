@@ -1293,12 +1293,19 @@ const handleResetConfiguration = () => {
 <>
       <div className="flex justify-end p-4 fixed top-20 right-0 mr-4 mt-4 z-10">
                 <button
-            onClick={() => setShowSettings(true)}
-            className="w-10 h-10 rounded-xl
-              flex items-center justify-center
-              text-text hover:bg-black/10
-              transition"
-            title="Settings"
+            disabled={!hasAccess()}
+                   onClick={() =>{ setShowSettings(true);
+                     handleAuditLog("Settings icon", "Clicked on settings icon");
+                   }}
+                   className={`w-10 h-10 rounded-xl
+                 flex items-center justify-center
+                 transition
+                 ${
+                   hasAccess()
+                     ? "text-text hover:bg-black/10 cursor-pointer"
+                     : "text-[rgb(4,4,4)] opacity-50 cursor-not-allowed"
+                 }`}
+               title="Settings"
           >
             <SettingsIcon
               size={35}
@@ -1935,7 +1942,7 @@ const handleResetConfiguration = () => {
                   disabled={!isChanged || saveLoading || !hasAccess()}
                   className={`text-white font-semibold px-6 py-2 rounded-md shadow
                     ${
-                      !isChanged|| !hasAccess()
+                      !isChanged || !hasAccess()
                         ? "bg-buttonSecondary opacity-50 cursor-not-allowed"
                         : "bg-buttonPrimary hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center gap-2"
                     }`}
@@ -2423,6 +2430,7 @@ const handleResetConfiguration = () => {
                                 <td className="p-3 text-center">
                                   {row.status === "download" && (
                                     <button
+                                      type="button"
                                       onClick={() =>{
                                         handlePushFirmware(row.filename, index)
                                         handleAuditLog("Firmware", `Download Firmware: ${row.filename}`);
@@ -2446,6 +2454,7 @@ const handleResetConfiguration = () => {
 
                                   {row.status === "upgrade" && (
                                     <button
+                                      type="button"
                                       disabled={
                                          !hasAccess() ||
                                         !selectedRows.some(

@@ -113,12 +113,12 @@ class IoBoxControllerService {
     }
 
 
-     async deviceDiscoveryIobox(ip) {
-        return await this.request('/iobox/discovery', {
-            method: 'POST',
-            body: JSON.stringify({ ip : ip ,username :'',password :'' })
-        });
-    }
+    //  async deviceDiscoveryIobox(ip) {
+    //     return await this.request('/iobox/discovery', {
+    //         method: 'POST',
+    //         body: JSON.stringify({ ip : ip ,username :'',password :'' })
+    //     });
+    // }
 
      async getEtherStat(ip) {
         return await this.request('/iobox/ethernetstat', {
@@ -131,6 +131,13 @@ class IoBoxControllerService {
         return await this.request('/iobox/getcart', {
             method: 'POST',
             body: JSON.stringify({ ip : ip ,username :'',password :'' })
+        });
+    }
+
+     async setIoboxCart(ip,cart) {
+        return await this.request('/iobox/setcart', {
+            method: 'POST',
+            body: JSON.stringify({ ip : ip ,cart : cart })
         });
     }
 

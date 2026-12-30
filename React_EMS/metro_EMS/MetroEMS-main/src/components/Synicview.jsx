@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { RefreshCw } from 'lucide-react';
 import apiService from '../services/apiService';
 import transcoderService from '../services/transcoderService';
-import { hasAccess } from '../utlis/authUtils';
+import { hasAccess, logout } from '../utlis/authUtils';
 import { handleAuditLog } from '../utlis/authUtils';
 
 function SynicView() {
@@ -64,6 +64,7 @@ useEffect(() => {
 
 
   const handleLogout = () => {
+    logout();
     sessionStorage.removeItem("demo_auth");
     navigate("/login", { replace: true });
     window.location.reload();
@@ -74,6 +75,8 @@ useEffect(() => {
       setIsSyncing(true);
       setSyncSuccess(false);
       setDiscoveryError('');
+      const userData = JSON.parse(localStorage.getItem("userData") || "{}");
+      const username = userData.username;
 
       let nodesRes = null;
       let facilitiesRes = null;
@@ -82,7 +85,8 @@ useEffect(() => {
         [nodesRes, facilitiesRes] = await Promise.all([
           apiService.syncNodes(),
           apiService.syncFacilities(),
-          apiService.syncFirmware()
+          apiService.syncFirmware(),
+          apiService.syncAuditLogs(username),
         ]);
       } catch (err) {
         setDiscoveryError("Sync failed: " + err.message);

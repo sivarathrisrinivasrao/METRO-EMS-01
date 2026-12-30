@@ -135,6 +135,15 @@ class ApiService {
     });
     }
 
+    async syncAuditLogs(name) {
+    return await this.request('/sync/auditlogs', {
+        method: 'POST',
+         body: JSON.stringify({
+            username: name
+            })
+    });
+    }
+
     async auditLog(data) {
         return await this.request('/audit/log', {
             method: 'POST',
