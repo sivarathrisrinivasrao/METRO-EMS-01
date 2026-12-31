@@ -1011,6 +1011,37 @@ const TrainRadiosSummary = () => {
   { value: "43", label: "Bahrain 2.4 GHz" },
 ];
 
+const getConfigLabel = (key, value) => {
+  if (value === null || value === undefined || value === "") {
+    return "N/A";
+  }
+
+  const optionsMap = {
+    DDRSstatus: radioStatusOptions,
+    dataStreams: dataStreamsOptions,
+    frequencyDomain: frequencyDomainOptions,
+    ATPCstatus: radioStatusOptions,
+    DDRSmaxDataRate: getDdrsOptions(),
+    DDRSminDataRate: getDdrsOptions(),
+    freqDomain: frequencyDomainOptions,
+    autoChannelSelection: radioStatusOptions,
+  };
+
+  const options = optionsMap[key];
+
+  if (options) {
+    const matchedOption = options.find(
+      (opt) => String(opt.value) === String(value)
+    );
+
+    return matchedOption ? matchedOption.label : value;
+  }
+
+  // For fields that don't have mapped options
+  return value;
+};
+
+
   const preferredChannelsOptions = [-2, -1, 0, 1, 2];
   const operationalModeOptions = ["HT", "VHT"];
   const frequencyExtensionOptions = [
@@ -2030,7 +2061,7 @@ const handleResetConfiguration = () => {
             {showConfigModal && (
   <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60">
 
-    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl w-[750px] max-h-[85vh] overflow-y-auto p-6 relative">
+    <div className="bg-white rounded-lg shadow-xl w-[750px] max-h-[85vh] overflow-y-auto p-6 relative">
 
       <button
         type="button"
@@ -2070,7 +2101,8 @@ const handleResetConfiguration = () => {
                 </span>
 
                 <span className="text-red-500 break-all">
-                  {previousValue ?? "N/A"}
+                  {/* {previousValue ?? "N/A"} */}
+                  {getConfigLabel(key, originalConfig?.config?.[key])}
                 </span>
               </div>
             );
@@ -2100,7 +2132,8 @@ const handleResetConfiguration = () => {
                 </span>
 
                 <span className="text-green-500 break-all">
-                  {modifiedValue ?? "N/A"}
+                  {/* {modifiedValue ?? "N/A"} */}
+                  {getConfigLabel(key, changedConfig[key])}
                 </span>
               </div>
             );

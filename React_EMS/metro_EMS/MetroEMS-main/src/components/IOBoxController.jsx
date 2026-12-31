@@ -89,6 +89,7 @@ const IoBoxControllerSummary =()=>{
       const [chartData, setChartData] = useState([]);
       const [etherStat,setEtherStat] = useState([]);
       const [cart,setCart] = useState('');
+      const [subnetMask,setSubnetMask] = useState("");
       const MAX_POINTS = 60;
     
       const [showAll, setShowAll] = useState(false);
@@ -177,6 +178,28 @@ const IoBoxControllerSummary =()=>{
     };
   
     if (ipAddress) fetchIoboxCart();
+  }, [activeTab, ipAddress]);
+
+  useEffect(() => {
+  
+    const fetchIpDetails = async () => {
+      try {
+        setIsLoading(true);
+        const response = await ioboxcontrollerservice.getIpDetails(ipAddress);
+        const matchedIp = response?.ip_details?.find(
+              (item) => item.ip_address === ipAddress
+            );
+
+            setSubnetMask(matchedIp?.subnet_mask || "");
+      } catch (err) {
+        console.error(err);
+        setError("Failed to load configuration");
+      } finally {
+        setIsLoading(false);
+      }
+    };
+  
+    if (ipAddress) fetchIpDetails();
   }, [activeTab, ipAddress]);
   
 
@@ -562,12 +585,12 @@ const IoBoxControllerSummary =()=>{
                 {config?.ipAddress || "N/A"}
               </span>
             </h2>
-            {/* <h2 className="text-md text-text">
-              <span className="font-normal">Serial Number : </span>
+            <h2 className="text-md text-text">
+              <span className="font-normal">Subnet Mask : </span>
               <span className="font-bold">
-                {config?.config?.serialNumber || "N/A"}
+                {subnetMask || "N/A"}
               </span>
-            </h2> */}
+            </h2>
 
           </div>
 
@@ -665,15 +688,16 @@ const IoBoxControllerSummary =()=>{
                                        <div className="w-full bg-buttonPrimary rounded-xl p-6 mb-8">
                                           <div className="min-w-full">
                                               <div className="bg-white/10 backdrop-blur-md border border-buttonPrimary rounded-2xl  overflow-hidden">
-                                                <div className="">
-                                                  <table className="min-w-full text-left">
-                                                    <thead>
+                                                <div className="max-h-[400px] overflow-auto">
+                                                  <table className="min-w-full w-full text-left">
+                                                    <thead className="sticky top-0 z-10">
                                                       <tr className="bg-blue-900/40 text-text text-sm tracking-wider font-medium">
-                                                        <th className="px-6 py-3 text-lg ">Name</th>
-                                                        <th className="px-6 py-3 text-lg ">Type</th>
-                                                        <th className="px-6 py-3  text-lg text-center">Status</th>
-                                                         <th className="px-6 py-3  text-lg text-center">Tx-byte</th>
-                                                          <th className="px-6 py-3  text-lg text-center">Rx-byte</th>
+                                                        <th className="px-6 py-3 text-lg text-left">Name</th>
+                                                        <th className="px-6 py-3 text-lg text-left">Type</th>
+                                                        <th className="px-6 py-3  text-lg text-left">Status</th>
+                                                         <th className="px-6 py-3  text-lg text-right">Tx-byte</th>
+                                                          <th className="px-6 py-3  text-lg text-right">Rx-byte</th>
+                                                          <th className="px-6 py-3  text-lg text-left">Mac-Address</th>
                                                       </tr>
                                                     </thead>
 
@@ -722,15 +746,15 @@ const IoBoxControllerSummary =()=>{
                                     filteredEtherStat.map((row, i) => (
                                       <tr key={i} className="border-t border-buttonPrimary hover:bg-white/5 transition">
                                         
-                                        <td className="px-6 py-4 text-text text-md font-medium">
+                                        <td className="px-6 py-4 text-text text-md font-medium text-left">
                                           {row.name}
                                         </td>
 
-                                        <td className="px-6 py-4 text-text text-md">
+                                        <td className="px-6 py-4 text-text text-md text-left">
                                           {row.type}
                                         </td>
 
-                                        <td className="px-6 py-4 text-center text-md">
+                                        <td className="px-6 py-4 text-center text-md text-left">
                                           {row.running === "true" ? (
                                             <span className="text-green-600 font-semibold">Up</span>
                                           ) : (
@@ -738,12 +762,15 @@ const IoBoxControllerSummary =()=>{
                                           )}
                                         </td>
 
-                                        <td className="px-6 py-4 text-center text-text">
+                                        <td className="px-6 py-4 text-center text-text text-right">
                                           {row["tx-byte"]}
                                         </td>
 
-                                        <td className="px-6 py-4 text-center text-text">
+                                        <td className="px-6 py-4 text-center text-text text-right">
                                           {row["rx-byte"]}
+                                        </td>
+                                        <td className="px-6 py-4 text-center text-text text-left">
+                                          {row["mac-address"]}
                                         </td>
 
                                       </tr>

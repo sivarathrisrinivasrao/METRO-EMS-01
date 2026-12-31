@@ -134,6 +134,13 @@ class IoBoxControllerService {
         });
     }
 
+    async getIpDetails(ip) {
+        return await this.request('/iobox/ipdetails', {
+            method: 'POST',
+            body: JSON.stringify({ ip : ip ,username :'',password :'' })
+        });
+    }
+
      async setIoboxCart(ip,cart) {
         return await this.request('/iobox/setcart', {
             method: 'POST',

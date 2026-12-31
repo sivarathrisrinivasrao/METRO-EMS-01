@@ -2050,7 +2050,7 @@ const handleDownloadObcBackupLogs = async () => {
                         {showObcConfigModal && (
                             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60">
 
-                              <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl w-[750px] max-h-[85vh] overflow-y-auto p-6 relative">
+                              <div className="bg-white rounded-lg shadow-xl w-[750px] max-h-[85vh] overflow-y-auto p-6 relative">
 
                                 {/* Close Button */}
 
